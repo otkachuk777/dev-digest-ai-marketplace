@@ -87,6 +87,8 @@ Discover them in the repository (project instructions, architecture docs, task r
 - The dependency-rule check (dependency-cruiser, `depguard` / `go-arch-lint`, import-linter or similar) must stay green; a known-violations baseline only shrinks and is never regenerated.
 - Contract and naming conventions (wire field casing, i18n message files, file naming) from the project instructions.
 - Tests: where they live for each module (co-located or a `test/` directory), which need a container or database, and whether an end-to-end test is needed — say so explicitly in the Test plan.
+- A chunk that wraps a third-party library behind an app-owned port (an auth client, a storage SDK, a queue client): the Test plan lists one test that runs the real library (seeded state, in-process or jsdom), not only mocks or a fake client, and the step names the library's lifecycle constraints (initialise before read, close after use). Mocks and a fake client cannot show an ordering bug: one adapter passed its mocked tests and the fake-client end-to-end run while every returning user would have hit an uninitialised-cache error.
+- A step that makes a constructor argument or config field required (or changes its default) lists every caller, found with `grep`, including tests gated by an env var or build tag (integration, database), and says which command runs each. A plan that left the integration run out also left out the one caller that only runs there.
 
 ## Step 4 — Execution mode
 
@@ -98,7 +100,7 @@ Discover them in the repository (project instructions, architecture docs, task r
   - a fresh worktree has no `node_modules` (or `.venv`): the group's first step installs dependencies with the module's own package manager, or its Verify commands cannot run; Go modules share the module cache and need no install step;
   - the main session merges and commits with explicit paths (no `git add -A` while a subagent runs).
 - Parallel only when, after Group 0, at least two groups own three or more files each — every worktree pays a full install and a cold implementer. Otherwise say parallel buys nothing and plan single, noting it under "Execution mode".
-- **Chunks (both modes).** One implementer's context grows with every turn; a whole plan in one agent ran 200–400 turns at 200–300k context. Split each group's steps into chunks of 2–3 steps (one cohesive area each); the caller gives every chunk to a fresh implementer, in order. A step that edits more than about 8 non-test files or crosses 3 packages (for example scan + store + refresh, or snapshot + httpapi + search + schema) gets a chunk of its own: two such steps in one chunk ran 45–48 turns and 5.5M processed tokens, about 3× the median chunk. Step 0 Skeleton is its own chunk.
+- **Chunks (both modes).** One implementer's context grows with every turn; a whole plan in one agent ran 200–400 turns at 200–300k context. Split each group's steps into chunks of 2–3 steps (one cohesive area each); the caller gives every chunk to a fresh implementer, in order. A step that edits more than about 8 non-test files or crosses 3 packages (for example scan + store + refresh, or snapshot + httpapi + search + schema) gets a chunk of its own, and so does a step that creates more than about 12 new files (a library-integration core with 20 new files ran 47 turns, 5.7M processed tokens and 166k peak context, the largest of its plan): two such steps in one chunk ran 45–48 turns and 5.5M processed tokens, about 3× the median chunk. Step 0 Skeleton is its own chunk.
 
 ## Step 5 — Test mode
 
@@ -202,7 +204,7 @@ Unmapped skills: <name — why used> | none
 - Every step has Covers, Files, Skills, Change, Verify, Done when.
 - Every `AC-N`, `EC-N` and `NFR-N` is covered by a step's "Done when" or the Test plan, or listed under Out of scope with a reason.
 - No step adds behavior the requirements do not ask for; nothing was written to a spec.
-- Execution mode is set; in parallel mode every file has one owning group and Group 0 holds the shared seams; every group is split into chunks of 2–3 steps, and a step that edits more than about 8 non-test files or crosses 3 packages has a chunk of its own.
+- Execution mode is set; in parallel mode every file has one owning group and Group 0 holds the shared seams; every group is split into chunks of 2–3 steps, and a step that edits more than about 8 non-test files, creates more than about 12 new files or crosses 3 packages has a chunk of its own.
 - `## Test mode` set; test-first → Test seams filled and Step 0 Skeleton present; every test has one owner.
 - Every brainstorm report used is summarised under Decisions.
 - Every skill named in the plan was read in its current version during this run.
