@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+
+- `code-reviewer` and `security-reviewer` state that the read-only hook denies redirection to a file and `tee`, so reviewers keep intermediate values in the reply instead of retrying (SPEC-08 retro P4).
+
 ## 1.2.0
 
 - `security-reviewer` runs on sonnet with effort `high` instead of opus.

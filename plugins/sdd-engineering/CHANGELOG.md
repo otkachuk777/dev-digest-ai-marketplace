@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.7.0
+
+- `implementation-planner`: a chunk that wraps a third-party library behind an app-owned port lists one test that runs the real library and the library's lifecycle constraints, not only mocks or a fake client; an adapter that passed its mocked tests and fake-client end-to-end run would have failed every returning user on an uninitialised cache (SPEC-08 retro P1).
+- `implementation-planner`: a step that makes a constructor argument or config field required lists every caller by `grep`, including env- or tag-gated integration tests, with the command that runs each; one such caller was left red because the integration run was out of the plan (SPEC-08 retro P2).
+- `implementer`: never weaken a gate (accessibility or lint exclusion, `skip`, `eslint-disable`, loosened threshold) to get green; fix the cause or report a deviation. An axe `exclude` had hidden a real contrast failure (SPEC-08 retro P3).
+- `implementation-planner`: a step that creates more than about 12 new files gets a chunk of its own; one core chunk with 20 new files ran 47 turns, 5.7M tokens and 166k peak context (SPEC-08 retro P5).
+
 ## 1.6.0
 
 - `implementer`: create and change files only with `Write` / `Edit`, never Bash heredocs, `python -` or `sed -i`; if `Write` / `Edit` is refused, stop and report. Bash heredocs failed with `unexpected EOF`, a Python heredoc turned `\b` into a backspace in a test regex, and Bash writes skip the format hooks (SPEC-06 retro P1).
