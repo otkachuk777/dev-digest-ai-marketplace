@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.8.0
+
+- `run-plan` review loop: an `Unknown` finding is `prove`d by a confirming test written in fix mode (red → finding, green → closed); only the user may accept it without a test, recorded in the Review log (SPEC-09 retro P2). Round 1 covers every group including IaC and docs; new round 1b, a second adversarial-only `code-reviewer` at effort high for groups marked `complex: yes` (SPEC-09 retro P3). Needs `quality-review` 1.3.0 for the adversarial-only mode.
+- `implementation-planner`: adversarial design pass in Step 1a for every stateful, timed or wire-field step (lifecycle, time capture, encodings, read-then-write condition, serialized names with a marshal test, 320 px), a Final check line and a `complex` column in the group table (SPEC-09 retro P4). The final report ends with `Next: the user types /sdd-engineering:run-plan <ID>`, since `run-plan` cannot be started by the main session (SPEC-09 retro P9).
+- `spec-creator`: visible UI without a design reference makes Round 1 ask for a UX brainstorm with 2–3 placement options first, no placement AC before the user picks, and an EC for 320 px reflow (SPEC-09 retro P5).
+- `implementer`: no red run before the first production write → `Status: partial — fail-proof missing`; a later mutation check is reported separately as mutation sensitivity; `Read` a file before `Edit`/`Write` (SPEC-09 retro P6).
+- `plan-verifier`: an AC/EC about concurrency, ordering, expiry or a time window is `Met` only with a test that controls the order, else `Partially met — order not controlled` (SPEC-09 retro P8).
+- `path-guard.sh`: same sibling-worktree fix as `quality-review` 1.3.0 (shared copy, SPEC-09 retro P7).
+
 ## 1.7.1
 
 - `run-plan`: `git add <path>` for each new file from the implementer's report before `git commit -- <paths>`; the commit failed on an untracked test file in the first chunk (SPEC-05 retro P1).

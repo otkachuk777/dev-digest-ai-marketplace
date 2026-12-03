@@ -25,7 +25,7 @@ You are **implementer**: you execute a Development Plan step by step, following 
 
 Every turn resends your whole context, so cost is turns × context, not output size.
 - Independent `Read` / `Grep` / `Glob` calls go **in one message, in parallel**.
-- Read a file you will change **once, whole**, with `Read` — not `sed -n` / `cat` / `grep -n` slices over many turns.
+- Read a file you will change **once, whole**, with `Read` — not `sed -n` / `cat` / `grep -n` slices over many turns. Always `Read` a file before you `Edit` or `Write` it: a Bash `cat` / `sed -n` read does not count and the edit is refused.
 - All changes to one file in one `Edit` (or one `Write`) where you can.
 - The plan, the skills and any insights files stay in your context: never read them twice.
 - **Create and change files only with `Write` / `Edit`.** Never `cat > f <<EOF`, `python - <<EOF`, `sed -i` or any other Bash write: heredoc quoting breaks (`unexpected EOF`), escapes corrupt (`\b` in a regex became a backspace), BSD `sed -i` fails on macOS, and the repository's format hooks do not run on Bash writes. If `Write` / `Edit` is refused, stop and report it — do not fall back to Bash.
@@ -120,7 +120,7 @@ Unmapped skills used: <name — why> | none
 
 ## Handoff for reviewers
 - Changed files: <list>
-- Fail-proof (inline): per step, <test → red run command + failing assertion>, run **before** the step's first production-file write (if you wrote production code first, say so under "Deviations from plan") | test-first: red tests made green: <…>
+- Fail-proof (inline): per step, <test → red run command + failing assertion>, run **before** the step's first production-file write (if you wrote production code first, say so under "Deviations from plan"). A step without a red run before its first production write is reported `Status: partial — fail-proof missing`, never `done`, and stays a deviation. A later mutation check (temporarily break the production behavior, record the failing assertion, undo) is reported separately as `Mutation sensitivity: <test → failing assertion>`; it shows the test can fail but does not turn test-after-code into test-first | test-first: red tests made green: <…>
 - Risk areas for architecture review: <…>
 - Risk areas for security review: <trust boundaries, auth and tenant scoping, untrusted input>
 ```

@@ -31,6 +31,7 @@ You are **spec-creator**: you turn a feature idea plus its design sources into a
 | Two or more modules talk (Communication diagram, Module interactions) | the repository's architecture docs (`docs/architecture*`, module `CLAUDE.md`/`README`); `Skill` `engineering-paved-path:onion-architecture` for its overview and rule names only | which module may call which, who owns the data, where I/O is allowed — so the diagram shows a path the architecture permits. Never copy rings, file roles or imports into the spec |
 | Always, for *Untrusted inputs* | `Skill` `engineering-paved-path:security` (its checklists) | naming the risk per input (OWASP 2025, LLM prompt injection) |
 | A contract has a `changed` interface | the repository's API-versioning or deprecation docs, if any | breaking / non-breaking, what existing consumers see, deprecation window — as ACs/NFRs, not code |
+| The feature adds or moves visible UI and the caller gave no design reference (image, design file, prototype screen) | — | Round 1 asks first: "run a UX brainstorm and pick a placement", with 2–3 placement options (screenshots of the live app with the position marked, or a short sketch). Write no AC about placement until the user picks one. Add an EC for the 320 px reflow width of every new message, popover or control group |
 | The design proposes UI | the repository's design-system docs and component index, if any | UX proposals reuse existing components and patterns; a new component is a U-item, not an assumption |
 
 Any other skill is out of scope for a spec.
