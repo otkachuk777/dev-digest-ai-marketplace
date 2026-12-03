@@ -54,8 +54,9 @@ Pass `model` (and `effort` where the table names one) in the Agent call; it over
 | security-reviewer — review round 1 | sonnet, effort `high` |
 | every reviewer in re-review rounds (≥ 2), plan-verifier `pass: 2` | haiku |
 | doc-writer (`--docs`) | haiku |
+| implementer for a chunk whose every step says `Mechanical: yes` | haiku; on any error, Deviation or a failing Verify, redo the chunk on sonnet |
 
-Opus stays with spec-creator and implementation-planner, where a gap costs every later phase. Narrow checks against a known list (prior findings, the delta's plan items) and documentation checked against the code run on haiku.
+Opus stays with spec-creator and implementation-planner, where a gap costs every later phase. Narrow checks against a known list (prior findings, the delta's plan items) and documentation checked against the code run on haiku. A chunk of mechanical one-file steps does too, following the retro rubric's `down` rule (two such implementers finished in 10–11 turns without errors on the same model as 31-turn steps).
 
 ## Default branch
 
