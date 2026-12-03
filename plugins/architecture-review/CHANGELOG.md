@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2
+
+- `architecture-reviewer`: same refused-Bash rule and list of read-only git forms as the other reviewers (issues #26, #28, #34).
+
 ## 1.1.1
 
 - `architecture-reviewer` Step 3 item 4: "docs match code" only after checking the 3 most specific factual claims of the architecture documentation in the diff against the code (SPEC-10 run retro P2).

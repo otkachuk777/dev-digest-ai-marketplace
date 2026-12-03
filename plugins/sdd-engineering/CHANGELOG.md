@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.10.2
+
+- `run-plan` Phase 2: the main session runs the plan's clean-state chain (remove generated dirs, frozen install, lint, typecheck, test, build) before plan-verifier `pass: 1` and hands over the output; the verifier stays read-only (issue #23).
+- `run-plan` Phase 1: reviewer and plan-verifier prompts end with a guard-hook rejection rule: use Read/Grep or a narrower command, never retry the same input (issues #26, #28, #34).
+- `run-plan` review loop: the main session does not edit files under review while reviewers run; for an uncommitted tree the reviewer prompts say to use `git status` / `git diff` and read untracked files (issue #30).
+
 ## 1.10.1
 
 - `implementer` Step 1 and the `run-plan` implementer prompt: the first tool call is `ls <module>/INSIGHTS.md`; an existing file is read whole, and "did not check" is a failed step. In SPEC-10 chunk 1 skipped INSIGHTS because "if none apply, say so" read as an exit (SPEC-10 run retro P1).
