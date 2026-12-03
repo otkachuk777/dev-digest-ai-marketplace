@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.0
+
+- `run-plan` Phase 0 step 0, a docs gate: the approved SPEC and plan go into a separate docs PR before any code, and its PR review (for example GitHub Copilot) is closed first; only the user may waive it. In SPEC-09 four plan defects were found by a PR review after chunks were running and two had reached code. `implementation-planner`'s final report names the gate on the line before `Next:`.
+
 ## 1.8.0
 
 - `run-plan` review loop: an `Unknown` finding is `prove`d by a confirming test written in fix mode (red → finding, green → closed); only the user may accept it without a test, recorded in the Review log (SPEC-09 retro P2). Round 1 covers every group including IaC and docs; new round 1b, a second adversarial-only `code-reviewer` at effort high for groups marked `complex: yes` (SPEC-09 retro P3). Needs `quality-review` 1.3.0 for the adversarial-only mode.
