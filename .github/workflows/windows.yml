@@ -1,11 +1,13 @@
 name: windows
 
-# Hooks run under Git Bash on Windows. Slow (~7 min), so only when something that runs there changes.
+# Hooks run under Git Bash on Windows. Slow (7-10 min), so only when something that runs there changes:
+# the shell scripts and their tests, hooks.json, the node tooling in scripts/ and the line-ending rules.
+# Python scripts (collect.py, ts_diagnostic.py) are not run here; validate.yml tests them on Linux.
 on:
   pull_request:
     paths:
-      - 'plugins/*/scripts/**'
-      - 'plugins/*/skills/*/scripts/**'
+      - 'plugins/*/scripts/*.sh'
+      - 'plugins/*/skills/*/scripts/*.sh'
       - 'plugins/*/hooks/**'
       - 'scripts/**'
       - '.gitattributes'
@@ -13,8 +15,8 @@ on:
   push:
     branches: [main]
     paths:
-      - 'plugins/*/scripts/**'
-      - 'plugins/*/skills/*/scripts/**'
+      - 'plugins/*/scripts/*.sh'
+      - 'plugins/*/skills/*/scripts/*.sh'
       - 'plugins/*/hooks/**'
       - 'scripts/**'
       - '.gitattributes'
