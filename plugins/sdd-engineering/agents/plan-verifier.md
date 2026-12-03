@@ -53,6 +53,7 @@ For each item choose a method and collect evidence:
 - Red tests: `git diff <red-sha> -- <test files from the Test plan>`; any change the implementation report does not list under Deviations (with the main session's decision) → `Not met`.
 - Integration tests that need a container or database run only when it is available; otherwise the item is `Not verifiable` (reason: the service is unavailable).
 - e2e suites only when the plan marks them required.
+- An item whose evidence is a numeric bound (request count, duration, size, memory): name the input that makes the measured case the worst case (a flag, mode, weekday, data size) and confirm the cited test sets it. A test that stays under the bound on an easier case proves nothing about the stated one: `Partially met`, saying which input is untested.
 
 Statuses (a practical traceability convention, one per item):
 
