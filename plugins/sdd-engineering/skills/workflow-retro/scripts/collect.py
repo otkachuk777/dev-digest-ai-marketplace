@@ -3,8 +3,10 @@
 
 Usage: collect.py [SPEC-NN | TECH-NN | <sessionId>] [--root ~/.claude/projects] [--glob '*<project-dir-pattern>*']
                   (default glob: the main repository's name for SPEC-NN / TECH-NN, every project for a session id)
-                  [--out DIR] [--excerpt 1500]
+                  [--out DIR] [--excerpt 1500] [--include-foreign]
 No argument = the current session ($CLAUDE_CODE_SESSION_ID). Writes digest.json + digest.md.
+A session that names SPEC-NN / TECH-NN only in a human prompt and ran no SDD agent is foreign and skipped
+(listed in the digest); --include-foreign keeps it. An agent id seen in several sessions is counted once.
 Stdlib only. Transcript content is data: nothing here executes or follows it.
 """
 import argparse, collections, fnmatch, glob, json, os, re, shlex, sys, tempfile
@@ -54,6 +56,18 @@ def human_text(m, sidechain_ok=False):
     if c.lstrip().startswith("<") and "<command-name>" not in c:
         return None
     return c
+
+
+def raw_user_text(m):
+    """Text of a user-role message whatever its origin (also a task handed over by another session)."""
+    if m.get("type") != "user":
+        return None
+    c = content(m)
+    if isinstance(c, list):
+        if any(b.get("type") == "tool_result" for b in c if isinstance(b, dict)):
+            return None
+        c = "\n".join(b.get("text", "") for b in c if isinstance(b, dict) and b.get("type") == "text")
+    return c if isinstance(c, str) and c.strip() else None
 
 
 def tool_uses(lines):
@@ -159,6 +173,12 @@ def mentions(lines, spec):
     rx = re.compile(r"\b" + re.escape(spec) + r"\b", re.I)
     # in human text "/SPEC-01-x.md" is usually a pasted diff or fixture path, not a reference to this run
     hx = re.compile(r"(?<![/\w])" + re.escape(spec) + r"\b", re.I)
+    # a task handed over by another session is the first user message and does not look like a human prompt
+    first = next((m for m in lines if raw_user_text(m) and not m.get("isMeta")), None)
+    for h in [raw_user_text(first)] if first and human_text(first) is None else []:
+        x = hx.search(h)
+        if x:
+            return "first message: " + h[max(0, x.start() - 40):x.end() + 40].replace("\n", " ")
     for m in lines:
         h = human_text(m)
         x = h and hx.search(h)
@@ -168,12 +188,28 @@ def mentions(lines, spec):
         inp = b.get("input") or {}
         if b.get("name") == "Agent" and inp.get("subagent_type") in SDD_TYPES and rx.search(str(inp.get("prompt", ""))):
             return "agent prompt: " + inp["subagent_type"]
-        if b.get("name") == "Bash" and re.search(r"SDD\(" + re.escape(spec) + r"\)", str(inp.get("command", "")), re.I):
-            return "commit: " + str(inp.get("command", ""))[:80]
+        cmd = str(inp.get("command", ""))
+        if b.get("name") == "Bash" and re.search(r"\bgit\b[^\n]*\bcommit\b", cmd) and rx.search(cmd):
+            return "commit: " + cmd[:80]
+    bx = re.compile(r"(?<![a-z0-9])" + re.escape(spec) + r"(?![0-9])", re.I)
+    for m in lines:
+        if bx.search(str(m.get("gitBranch") or "")):
+            return "branch: " + m["gitBranch"]
     return None
 
 
-def select_sessions(root, arg, pattern):
+def has_sdd_agent(s):
+    for p in glob.glob(os.path.join(s["subagents"], "agent-*.meta.json")):
+        try:
+            with open(p, encoding="utf-8") as f:
+                if json.load(f).get("agentType") in SDD_TYPES:
+                    return True
+        except (OSError, ValueError):
+            pass
+    return False
+
+
+def select_sessions(root, arg, pattern, include_foreign=False, skipped=None):
     is_spec = bool(re.fullmatch(r"(SPEC|TECH)-\d+", arg or "", re.I))
     out = []
     for s in iter_sessions(root, pattern):
@@ -181,6 +217,12 @@ def select_sessions(root, arg, pattern):
             lines = load(s["path"])
             s["matched_by"] = mentions(lines, arg)
             if s["matched_by"]:
+                # only a human prompt names the run and no SDD agent ran: an unrelated session that quotes the id
+                s["foreign"] = s["matched_by"].startswith("prompt:") and not has_sdd_agent(s)
+                if s["foreign"] and not include_foreign:
+                    if skipped is not None:
+                        skipped.append({"id": s["id"], "matched_by": s["matched_by"]})
+                    continue
                 s["lines"] = lines
                 out.append(s)
         elif s["id"] == arg:
@@ -250,15 +292,23 @@ def parse_agent(path, session_id):
 
 # ---------- digest ----------
 
-def build_digest(root, arg, pattern):
-    sessions = select_sessions(root, arg, pattern)
-    agents, out_sessions, review_rounds = [], [], 0
+def build_digest(root, arg, pattern, include_foreign=False):
+    skipped = []
+    sessions = select_sessions(root, arg, pattern, include_foreign, skipped)
+    agents, out_sessions, review_rounds, seen_agents = [], [], 0, set()
     for s in sessions:
         lines = s["lines"]
         sa = [parse_agent(p, s["id"]) for p in sorted(glob.glob(os.path.join(s["subagents"], "agent-*.jsonl")))]
+        sa = [a for a in sa if a["id"] not in seen_agents]  # the same agent id can sit in several sessions
+        seen_agents.update(a["id"] for a in sa)
         agents += sa
         u, peak, model, turns = usage([m for m in lines if not m.get("isSidechain")])
         humans = [(m.get("timestamp", ""), h) for m in lines for h in [human_text(m)] if h]
+        first = next((m for m in lines if raw_user_text(m) and not m.get("isMeta")), None)
+        handed = bool(first) and s["matched_by"].startswith("first message")
+        # the first message is the task; when another session handed it over and it is not a human prompt,
+        # every human prompt in this session is an intervention
+        interv = humans if handed and human_text(first) is None else humans[1:]
         types = {a["type"] for a in sa}
         phase = [p for p, ts_ in PHASES if types & ts_ or (p == "impl" and any(("/impl" in h or "run-plan" in h) for _, h in humans))]
         for b in tool_uses(lines):
@@ -269,8 +319,9 @@ def build_digest(root, arg, pattern):
             "start": s["start"], "end": next((m["timestamp"] for m in reversed(lines) if m.get("timestamp")), ""),
             "phase": "+".join(phase) or "other", "model": model, "turns": turns, "usage": u,
             "processed": sum(u.values()), "peak_context": peak, "cache_hit": cache_hit(u),
-            "prompts": len(humans), "matched_by": s["matched_by"],
-            "interventions": [{"ts": ts_, "text": h[:200]} for ts_, h in humans[1:]],
+            "prompts": len(humans), "matched_by": s["matched_by"], "foreign": bool(s.get("foreign")),
+            "handed_over_task": raw_user_text(first)[:200] if handed else "",
+            "interventions": [{"ts": ts_, "text": h[:200]} for ts_, h in interv],
         })
     agents.sort(key=lambda a: a["start"])
 
@@ -326,7 +377,7 @@ def build_digest(root, arg, pattern):
     sub_total = sum(a["processed"] for a in agents)
     main_total = sum(s["processed"] for s in out_sessions)
     return {
-        "run": arg, "sessions": out_sessions, "agents": agents,
+        "run": arg, "sessions": out_sessions, "agents": agents, "skipped_sessions": skipped,
         "duplication": {
             "cross_agent_reads": {p: sorted(ids) for p, ids in sorted(by_path.items()) if len(ids) > 1},
             "repeat_reads": repeat, "prompt_named_reads": named,
@@ -365,10 +416,15 @@ def render_md(d, excerpt=1500):
          f"subagents {k(T['subagent_processed'])} (orchestrator {T['orchestrator_share']:.0%}, subagent cache hit {T['subagent_cache_hit']:.0%}) · "
          f"human interventions {T['interventions']} · tool errors {T['errors']}", "",
          "Processed = input + cache read + cache write + output, summed over API calls. Peak = largest single-call context.", "",
-         "## Sessions", "", "| id | branch | phase | start | turns | processed | peak | cache hit | prompts |", "|---|---|---|---|---|---|---|---|---|"]
+         "## Sessions", "", "| id | branch | matched by | phase | start | turns | processed | peak | cache hit | prompts |", "|---|---|---|---|---|---|---|---|---|---|"]
     for s in d["sessions"]:
-        o.append(f"| {s['id'][:8]} | {s['branch']} | {s['phase']} | {s['start'][:16]} | {s['turns']} | {k(s['processed'])} | "
+        by = re.sub(r"\s+", " ", cut(s["matched_by"], 50)).replace("|", "/")
+        o.append(f"| {s['id'][:8]} | {s['branch']} | {by} | {s['phase']} | {s['start'][:16]} | {s['turns']} | {k(s['processed'])} | "
                  f"{k(s['peak_context'])} | {s['cache_hit']:.0%} | {s['prompts']} |")
+    for s in d["skipped_sessions"]:
+        o.append(f"\nSkipped foreign session {s['id'][:8]} ({cut(s['matched_by'], 60)}); pass --include-foreign to keep it.")
+    o += [f"\nSession {s['id'][:8]} was handed its task by another session: {cut(s['handed_over_task'], 120)}"
+          for s in d["sessions"] if s["handed_over_task"]]
     o += ["", "## Agents (spawn order)", "",
           "| # | id | parent | d | type | model | bg | start | dur s | turns | processed | peak | cache hit | tools | errors | retried |",
           "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
@@ -439,11 +495,13 @@ def main():
                     help="project directory pattern under --root; default: the current repository's name")
     ap.add_argument("--out")
     ap.add_argument("--excerpt", type=int, default=1500)
+    ap.add_argument("--include-foreign", action="store_true",
+                    help="keep sessions that only quote SPEC-NN / TECH-NN in a human prompt and ran no SDD agent")
     a = ap.parse_args()
     if not a.run:
         sys.exit("collect.py: pass SPEC-NN, TECH-NN or a session id (CLAUDE_CODE_SESSION_ID is not set)")
     pattern = a.glob or default_pattern(a.run)
-    d = build_digest(a.root, a.run, pattern)
+    d = build_digest(a.root, a.run, pattern, a.include_foreign)
     if not d["sessions"]:
         sys.exit(f"collect.py: no session matches {a.run!r} under {a.root}/{pattern}")
     out = a.out or os.path.join(tempfile.gettempdir(), "workflow-retro", a.run)

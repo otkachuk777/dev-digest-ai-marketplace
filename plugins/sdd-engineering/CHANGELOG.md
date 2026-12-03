@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.10.4
+
+`workflow-retro` (`collect.py`):
+
+- Agent rows are deduplicated by agent id across sessions; a session that names the run only in a human prompt and ran no SDD agent is skipped and listed, `--include-foreign` keeps it; the Sessions table shows `matched by` (issue #27).
+- A task handed over by another session (first user message that is not a human prompt) matches `TECH-NN` / `SPEC-NN`; the real prompts after it count as interventions, and the digest records the handed-over task (issue #31).
+- A `git commit` whose message names `SPEC-NN` / `TECH-NN`, or a branch named after it, also matches; before only `SDD(SPEC-NN)` commits did (issue #36).
+
 ## 1.10.3
 
 `implementation-planner`:
