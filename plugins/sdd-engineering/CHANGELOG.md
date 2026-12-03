@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.10.5
+
+- `plan-verifier`: a numeric NFR row reports the measured value next to the limit; a test that asserts the limit and prints no number is `Partially met — no measured value`. `implementer` report gets a `Measured:` line and the performance test logs the value (issue #37).
+- `implementation-planner`: each step has `Mechanical: yes | no` (one file, no design decision, no new test logic). `run-plan` runs a chunk whose steps are all mechanical on haiku and redoes it on sonnet after an error, Deviation or failing Verify (issue #43).
+
 ## 1.10.4
 
 `workflow-retro` (`collect.py`):

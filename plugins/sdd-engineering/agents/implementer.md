@@ -121,6 +121,7 @@ Unmapped skills used: <name — why> | none
 ## Handoff for reviewers
 - Changed files: <list>
 - Fail-proof (inline): per step, <test → red run command + failing assertion>, run **before** the step's first production-file write (if you wrote production code first, say so under "Deviations from plan"). A step without a red run before its first production write is reported `Status: partial — fail-proof missing`, never `done`, and stays a deviation. A later mutation check (temporarily break the production behavior, record the failing assertion, undo) is reported separately as `Mutation sensitivity: <test → failing assertion>`; it shows the test can fail but does not turn test-after-code into test-first | test-first: red tests made green: <…>
+- Measured (numeric NFR or AC): <id → measured value vs limit, for example `NFR-2 → p95 8.2 ms vs 300 ms`>; a performance test asserts the limit and logs the measured value, so the verifier can cite it
 - Risk areas for architecture review: <…>
 - Risk areas for security review: <trust boundaries, auth and tenant scoping, untrusted input>
 ```
