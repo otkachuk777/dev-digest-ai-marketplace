@@ -16,7 +16,7 @@ S="${CLAUDE_SKILL_DIR}"/scripts
 python3 $S/collect.py $ARGUMENTS --out "$TMPDIR/workflow-retro/<run>"
 ```
 
-- `SPEC-NN` (or `TECH-NN` for a technical plan) → every session of this repository (all worktree slugs) that references it: a human prompt, a prompt to an SDD agent, or an `SDD(SPEC-NN)` / `SDD(TECH-NN)` commit. Check `matched_by` in `digest.json` if a session looks foreign.
+- `SPEC-NN` (or `TECH-NN` for a technical plan) → every session of this repository (all worktree slugs) that references it: a human prompt, the task handed over by another session (first message), a prompt to an SDD agent, a `git commit` that names it, or a branch named after it. The Sessions table shows `matched by`. A session that names the run only in a human prompt and ran no SDD agent is foreign and skipped (listed under the Sessions table); pass `--include-foreign` to keep it. An agent id found in several sessions is counted once.
 - `<sessionId>` → that session. No argument → the current session (`$CLAUDE_CODE_SESSION_ID`).
 - `SPEC-NN` / `TECH-NN`: the project directories are matched by the main repository's name (the main checkout and all its worktrees, also when you run it from a worktree). A `<sessionId>` is searched in every project directory. Pass `--glob '*<pattern>*'` to `collect.py` to match another set.
 - Self-check: `python3 $S/collect.test.py`.

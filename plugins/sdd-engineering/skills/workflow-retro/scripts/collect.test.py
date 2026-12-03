@@ -160,6 +160,50 @@ def build(root):
                              asst(601, "z1", [tool("g1", "Agent", {"subagent_type": "general-purpose", "prompt": "diff: specs/SPEC-07-x.md"})])])
 
 
+def test_session_matching():
+    with tempfile.TemporaryDirectory() as root:
+        p = os.path.join(root, "-repo-demo-app")
+        # a: real run (spec-creator agent) whose agent id a9 is also copied into session c
+        write(f"{p}/a.jsonl", [human(0, "/sdd-engineering:run-plan SPEC-05"), asst(1, "a1", [{"type": "text", "text": "x"}])])
+        write(f"{p}/a/subagents/agent-a9.jsonl", [human(2, "go", side=True), asst(3, "a9m", [{"type": "text", "text": "r"}], side=True)])
+        meta(f"{p}/a/subagents/agent-a9.meta.json", agentType="implementer", description="i", spawnDepth=1)
+        # b: foreign, only quotes the id in a human prompt, no SDD agent (#27)
+        write(f"{p}/b.jsonl", [human(10, "why does SPEC-05 fail the lint?"), asst(11, "b1", [{"type": "text", "text": "x"}])])
+        # c: same agent id a9 again (#27); matched through a commit subject (#36)
+        write(f"{p}/c.jsonl", [human(20, "continue"), asst(21, "c1", [tool("g", "Bash", {"command": 'git commit -m "feat(api): SPEC-05 add route"'})])])
+        write(f"{p}/c/subagents/agent-a9.jsonl", [human(22, "go", side=True), asst(23, "a9m", [{"type": "text", "text": "r"}], side=True)])
+        meta(f"{p}/c/subagents/agent-a9.meta.json", agentType="implementer", description="i", spawnDepth=1)
+        # d: matched through its branch name only (#36); SPEC-050 on another branch must not match
+        br = human(30, "go on")
+        br["gitBranch"] = "feat/spec-05-export"
+        other = human(40, "go on")
+        other["gitBranch"] = "feat/spec-050-other"
+        write(f"{p}/d.jsonl", [br])
+        write(f"{p}/e.jsonl", [other])
+        # f: task handed over by another session, wrapped so it is not a human prompt; two real prompts follow (#31)
+        write(f"{p}/f.jsonl", [human(50, "<handover>Run TECH-02 from the plan</handover>"), human(51, "use the staging db"),
+                               human(52, "and skip the e2e")])
+
+        skipped = []
+        sel = collect.select_sessions(root, "SPEC-05", "*demo-app*", skipped=skipped)
+        assert [s["id"] for s in sel] == ["a", "c", "d"], [s["id"] for s in sel]
+        assert [s["id"] for s in skipped] == ["b"], skipped
+        assert {s["id"]: s["matched_by"].split(":")[0] for s in sel} == {"a": "prompt", "c": "commit", "d": "branch"}
+        assert [s["id"] for s in collect.select_sessions(root, "SPEC-05", "*demo-app*", include_foreign=True)] == ["a", "b", "c", "d"]
+
+        d = collect.build_digest(root, "SPEC-05", "*demo-app*")
+        assert [a["id"] for a in d["agents"]] == ["a9"] and d["totals"]["agents"] == 1, d["agents"]
+        assert [s["id"] for s in d["skipped_sessions"]] == ["b"]
+        assert "matched by" in collect.render_md(d) and "Skipped foreign session b" in collect.render_md(d)
+
+        t2 = collect.build_digest(root, "TECH-02", "*demo-app*")
+        (f,) = t2["sessions"]
+        assert f["matched_by"].startswith("first message"), f["matched_by"]
+        assert [i["text"] for i in f["interventions"]] == ["use the staging db", "and skip the e2e"], f["interventions"]
+        assert "TECH-02" in f["handed_over_task"]
+        assert t2["totals"]["interventions"] == 2
+
+
 def main():
     with tempfile.TemporaryDirectory() as root:
         build(root)
@@ -237,6 +281,7 @@ def main():
     with tempfile.TemporaryDirectory() as empty:
         assert collect.build_digest(empty, "SPEC-99", "*demo-app*")["sessions"] == []
 
+    test_session_matching()
     test_default_pattern()
     test_default_pattern_from_a_worktree()
     test_default_pattern_for_a_session_id()
