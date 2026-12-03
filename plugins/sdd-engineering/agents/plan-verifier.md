@@ -55,6 +55,8 @@ For each item choose a method and collect evidence:
 - e2e suites only when the plan marks them required.
 - An item whose evidence is a numeric bound (request count, duration, size, memory): name the input that makes the measured case the worst case (a flag, mode, weekday, data size) and confirm the cited test sets it. A test that stays under the bound on an easier case proves nothing about the stated one: `Partially met`, saying which input is untested.
 
+- An item (AC, EC, NFR) about concurrency, ordering, expiry or a time window is **Met** only when a named test controls the order: a deferred promise or held response, a fake clock, or two interleaved callers. A test that only runs the happy order gives `Partially met — order not controlled`, naming the interleaving that no test holds.
+
 Statuses (a practical traceability convention, one per item):
 
 - **Met** — evidence shows the item is fully delivered.

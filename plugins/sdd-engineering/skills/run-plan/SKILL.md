@@ -96,7 +96,7 @@ plan-verifier `pass: 1` with plan, SPEC (if any), reports (and `red_sha` in test
 
 ## Phase 3 — Review and fix rounds
 
-Follow [references/review-loop.md](references/review-loop.md): round 1 = architecture-reviewer ∥ security-reviewer ∥ code-reviewer on the whole change; triage (`fix` / `fix-along` / `defer` / `dispute` / `replan`); fix chunks via implementer fix mode; commit `review-<n>`; later rounds re-review the delta only. Exit at 0 blocking. Escalate after round 3, on an oscillating finding, or on two `can't` for the same id.
+Follow [references/review-loop.md](references/review-loop.md): round 1 (every group, IaC and docs included) = architecture-reviewer ∥ security-reviewer ∥ code-reviewer on the whole change, plus round 1b (a second adversarial-only code-reviewer) for groups marked `complex: yes`; triage (`fix` / `fix-along` / `defer` / `prove` / `dispute` / `replan`); fix chunks via implementer fix mode; commit `review-<n>`; later rounds re-review the delta only. Exit at 0 blocking. Escalate after round 3, on an oscillating finding, or on two `can't` for the same id.
 
 ## Phase 4 — Final
 

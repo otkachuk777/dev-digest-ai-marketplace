@@ -9,7 +9,10 @@ Goal: zero blocking findings in at most 3 rounds, without re-reviewing code that
 | Round | Who | Model | Scope | Mode |
 |---|---|---|---|---|
 | 1 | architecture-reviewer ∥ security-reviewer ∥ code-reviewer — one message | sonnet · sonnet, effort **high** · sonnet | whole change: `$(git merge-base origin/<default> HEAD)..HEAD` | normal; pass the SPEC to security-reviewer (Untrusted inputs) |
+| 1b | a second code-reviewer, fresh context, **only** the Step 2 item 7 adversarial pass (`Adversarial-pass-only mode`), effort **high** | sonnet, effort **high** | whole change, as round 1 | launched in the same message as round 1 for a group the plan marks `complex: yes`: it adds client-side cache or optimistic state, concurrency or retries, persisted time comparisons, a CLI that deletes data, or more than 25 changed files |
 | ≥ 2 | only reviewers with `open` findings; **plus** security-reviewer when the delta touches a trust boundary (request handlers and routes, platform or auth code, adapters for external systems, prompt assembly for model calls, MCP or tool inputs) | haiku (all) | delta `<review-(n-1) commit>..HEAD` | **re-review**: prior findings list + delta |
+
+Every group gets round 1, including infrastructure (IaC) and documentation groups; for documentation, the code-reviewer checks each factual statement against the code and measurements. Round 1b findings are numbered `C<n>` too and triaged like any other.
 
 High effort only where a miss is most expensive: tracing new source → sink paths in round 1. Checking whether a known finding is closed is a narrow task — haiku.
 
@@ -36,7 +39,7 @@ Number findings by reviewer: `A<n>` architecture, `S<n>` security, `C<n>` code-r
 | `dispute` | a critical whose scenario depends on prior state ("existing rows", "used to be validated") | check the premise yourself first (grep every branch, `git cat-file -e <rev>:<path>`, and any insights files); refuted → downgrade and record why |
 | `replan` | the fix changes a Test seam, a contract, or more than one module, or contradicts the plan | implementation-planner **fix plan addendum**, written to `~/.claude/plans/<plan-name>-addendum.md` (the planner can only write to the plan directory): a ready-to-append section between `=== APPEND BELOW ===` / `=== END APPEND ===` plus exact coverage-table row replacements → short user approval → the main session appends it to the archived plan, applies the replacements, deletes the draft and commits `SDD(<ID>): fix plan addendum` → its steps become the fix chunks (spec amendment first via spec-creator when an AC changes) |
 
-`Unknown` / non-blocking major with no clear fix → `defer` with the reviewer's "what would confirm it".
+`Unknown` → `prove`: an implementer in fix mode writes the confirming test the reviewer named (≤ 30 lines: deferred promise, fake clock, viewport, fixture call) and runs it. Red → the Unknown becomes a finding and is fixed this round. Green → closed, with the test as evidence (keep the test). Only the user may accept an Unknown without a test; the Review log then records `accepted by user` and the reason. A non-blocking major with no clear fix and no Unknown → `defer`.
 
 ### 3. Fix
 
@@ -61,6 +64,7 @@ Append to the archived plan (committed with the round):
 |---|---|---|---|---|---|---|
 | 1 | A3 | architecture | major | fix | resolved (r2) | abc1234 |
 | 1 | C5 | code-reviewer | minor | defer | follow-up | — |
+| 1 | C6 | code-reviewer | unknown | prove | resolved (green test) | def5678 |
 ```
 
 ## Exit and escalation

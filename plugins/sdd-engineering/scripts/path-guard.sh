@@ -69,15 +69,36 @@ resolve() {
 }
 FILE=$(resolve "$FILE")
 ROOT=$(cd -P "$ROOT" && pwd -P)
+common_dir() {
+  local c; c=$(git -C "$1" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || return 1
+  (cd -P "$(to_posix "$c")" 2>/dev/null && pwd -P)
+}
+
+# A SIBLING linked worktree: the session runs in one worktree (cwd = ROOT) and writes into another
+# worktree of the same repository (run-plan: .claude/worktrees/<a> and <b>). When the target is not
+# under ROOT, take its nearest existing directory; if that is inside a worktree with the same
+# --git-common-dir, match the file from that worktree's own top level. A different repository or a
+# plain folder stays outside.
+case "$FILE" in
+  "$ROOT"/*) ;;
+  *)
+    SD=${FILE%/*}; [ -n "$SD" ] || SD=/
+    while [ ! -d "$SD" ] && [ "$SD" != / ]; do SD=${SD%/*}; [ -n "$SD" ] || SD=/; done
+    if SWT=$(git -C "$SD" rev-parse --show-toplevel 2>/dev/null); then
+      SWT=$(cd -P "$(to_posix "$SWT")" 2>/dev/null && pwd -P) || SWT=""
+      SC=$(common_dir "$SD") || SC=""
+      RC=$(common_dir "$ROOT") || RC=""
+      if [ -n "$SWT" ] && [ -n "$SC" ] && [ "$SC" = "$RC" ]; then
+        case "$FILE" in "$SWT"/*) ROOT=$SWT;; esac
+      fi
+    fi
+    ;;
+esac
 case "$FILE" in "$ROOT"/*) REL=${FILE#"$ROOT"/};; *) deny "$FILE is outside the repository";; esac
 
 # A linked worktree of this same repository nested inside it (run-plan keeps them in
 # .claude/worktrees/<name>) is matched from its own root: its docs/ are documentation, its .claude/
 # is still agent configuration. A plain folder or a different repository keeps the outer root.
-common_dir() {
-  local c; c=$(git -C "$1" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || return 1
-  (cd -P "$(to_posix "$c")" 2>/dev/null && pwd -P)
-}
 DIR=${FILE%/*}; while [ ! -d "$DIR" ] && [ "$DIR" != "$ROOT" ]; do DIR=${DIR%/*}; done
 if [ "$DIR" != "$ROOT" ] && WT=$(git -C "$DIR" rev-parse --show-toplevel 2>/dev/null); then
   WT=$(cd -P "$(to_posix "$WT")" && pwd -P)

@@ -34,8 +34,15 @@ For each changed file, walk the paths the change adds:
 4. **Boundaries**: off-by-one, `<` vs `<=` on budgets/limits, unicode/multibyte, special inputs to libraries (for example special tokens in a tokenizer), null/undefined from the wire.
 5. **Contracts**: client and server agree on field names, nullability and status codes; every place that builds the response or trace sets the new fields.
 6. **Tests**: a test that cannot fail (asserts the mock, passes before the code) for a behavior the change relies on → finding (minor unless it hides a real bug).
+7. **Adversarial pass** — for every changed path, try each probe below and record the result under "Verified OK" or as a finding:
+   - **State that only grows**: every cache, map, overlay, timer or listener the change adds. Who removes the entries, and when? Does an entry survive unmount, navigation, account switch or a failed request?
+   - **Extreme inputs**: an explicitly empty value (`--flag=""`, `""` in JSON) vs an absent one; 0, 1 and the max; precision boundaries where two encodings meet (seconds vs ms, string vs numeric order, rounding of a cut-off); for UI, the 320 px reflow width (WCAG 1.4.10) and long or translated text in every popover, message and badge.
+   - **Time and order**: each value captured at *start* (request issued, user account, clock) vs at *release* (response settled, timer fired). Any read-then-write or read-then-delete without a condition on the write.
+   - **Contracts on the wire**: serialized names (struct tags, `JSON.stringify`, schema), not field names in code; a fake/fixture server that answers differently from the real one for the same request.
 
-Settle a suspicion by reading callers or running one targeted test; drop it if refuted.
+Settle a suspicion by reading callers or running one targeted test; drop it if refuted. A suspicion you cannot settle by reading is an Unknown, and an Unknown names the test that settles it (see Output): the review loop makes an implementer write that test.
+
+**Adversarial-pass-only mode.** The caller may ask for only Step 2 item 7 (review-loop round 1b, a second fresh reviewer on a complex group). Then skip items 1–6, still apply Hard rules, Step 0 and the Output format, and list each probe's result under "Verified OK".
 
 ## Re-review mode
 
@@ -73,7 +80,7 @@ pass | findings — base `<sha>`, <n> files
 
 ## Pre-existing (not counted)
 ## Unknown — insufficient evidence
-- <suspicion> — <what would confirm it>
+- <suspicion> — confirming test: <file, setup and assertion a caller can write in ≤ 30 lines (deferred promise, fake clock, viewport, fixture call)>
 ## Out of scope — for architecture / security review
 ## Not verified
 - <file not read / test not run> — <why>
