@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.10.3
+
+`implementation-planner`:
+
+- Step 3: a test helper or fake wrapping a production port states the behavior it keeps and one test proving it, plus a parity test for a fake repository (issue #29). Tests inside a module are checked against the dependency-rule config and given an allowed test directory (issue #38). Every Verify command is checked against the real script, and each step lists `Read first:` files (issue #42). A numeric NFR bound puts its benchmark in the step that builds the design (issue #39).
+- Brainstorm prompt: a numeric bound is quoted with its volume (issue #39).
+- Step 4: a write probe before a parallel fan-out into sibling worktrees (issue #40); chunks that cross more than two layers or add about 12 tests are split, and the implementer reads each file once (issue #33).
+
 ## 1.10.2
 
 - `run-plan` Phase 2: the main session runs the plan's clean-state chain (remove generated dirs, frozen install, lint, typecheck, test, build) before plan-verifier `pass: 1` and hands over the output; the verifier stays read-only (issue #23).
