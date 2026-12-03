@@ -67,7 +67,7 @@ The Bash tool may refuse `git` inside `.claude/worktrees/*`, and subagents have 
 
 ## Commits
 
-Every phase ends with `git commit -m "SDD(<ID>): <phase>" -- <explicit paths>` (phases: `plan`, `skeleton`, `red-tests`, `chunk-<k>`, `gate`, `review-<n>`). Never `git add -A` / `git add <dir>` while an agent runs: parallel work gets swallowed into the wrong commit. Follow the session's attribution rule for commit trailers. Markers are squashed away at G3. A `review-<n>` commit lists the fixed finding ids with one-line titles in its body, and the plan's `## Review log` carries the same list — plan-verifier pass 2 reads it instead of inferring the mapping from the diff. A `chunk-<k>` commit body carries the implementer's Deviations and the notes the next chunk needs (≤10 lines): a resumed session reads them from `git log`, because scratchpad reports do not survive a new session.
+Every phase ends with `git commit -m "SDD(<ID>): <phase>" -- <explicit paths>` (phases: `plan`, `skeleton`, `red-tests`, `chunk-<k>`, `gate`, `review-<n>`). `git commit -- <path>` fails ("pathspec … did not match any file(s) known to git") on a path that is still untracked, so first `git add <path>` for each new file listed in the implementer's report (implementers create files and never commit), then commit with the explicit paths. Never `git add -A` / `git add <dir>` while an agent runs: parallel work gets swallowed into the wrong commit. Follow the session's attribution rule for commit trailers. Markers are squashed away at G3. A `review-<n>` commit lists the fixed finding ids with one-line titles in its body, and the plan's `## Review log` carries the same list — plan-verifier pass 2 reads it instead of inferring the mapping from the diff. A `chunk-<k>` commit body carries the implementer's Deviations and the notes the next chunk needs (≤10 lines): a resumed session reads them from `git log`, because scratchpad reports do not survive a new session.
 
 ## Phase 0 — Setup
 
@@ -92,7 +92,7 @@ Before launching plan-verifier — and on any resume — re-run the cheap toolch
 
 0b. The feature makes model-provider (LLM) calls → trigger one real run through the app on the configured model; every test mocks the provider, so timeouts, schema rejections and invalid output only show up here. Record model, pass rate, duration and cost in the plan's `## Review log`. A provider error or timeout is a gate finding: report it to the user, with the cheapest model that passes as an option.
 
-plan-verifier `pass: 1` with plan, SPEC (if any), reports (and `red_sha` in test-first). `Not met` / `Partially met` → implementer for those items (SendMessage to the chunk's implementer if its context is small, else fresh). At most 2 attempts, then escalate to the user. Done → commit `gate`.
+plan-verifier `pass: 1` with plan, SPEC (if any), reports (and `red_sha` in test-first). Its prompt says: when an item's evidence is a numeric bound (request count, duration, size), name the input that makes the measured case the worst case (a flag, mode, date or data size) and confirm the cited test sets it; a bound measured on an easier case is `Partially met`. `Not met` / `Partially met` → implementer for those items (SendMessage to the chunk's implementer if its context is small, else fresh). At most 2 attempts, then escalate to the user. Done → commit `gate`.
 
 ## Phase 3 — Review and fix rounds
 

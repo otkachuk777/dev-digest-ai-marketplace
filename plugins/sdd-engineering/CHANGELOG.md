@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.7.1
+
+- `run-plan`: `git add <path>` for each new file from the implementer's report before `git commit -- <paths>`; the commit failed on an untracked test file in the first chunk (SPEC-05 retro P1).
+- `implementation-planner`: when a spec amends earlier ACs, `grep` the module's tests for them and list each test that must change with its new assertion, instead of "existing tests stay green"; three SPEC-04 loop tests contradicted the new AC and were found only by a red suite (SPEC-05 retro P2).
+- `implementation-planner`: two steps share a chunk only when together they touch at most 2 packages and one is mechanical; a scan-engine step plus a catalog/schema/runner step peaked at 169k context (SPEC-05 retro P3).
+- `plan-verifier` and `run-plan` gate: an item with a numeric bound names the worst-case input and confirms the test sets it, else `Partially met`; a Sunday-nightly request-count bound was verified on a case that might not set the flag (SPEC-05 retro P4).
+
 ## 1.7.0
 
 - `implementation-planner`: a chunk that wraps a third-party library behind an app-owned port lists one test that runs the real library and the library's lifecycle constraints, not only mocks or a fake client; an adapter that passed its mocked tests and fake-client end-to-end run would have failed every returning user on an uninitialised cache (SPEC-08 retro P1).
