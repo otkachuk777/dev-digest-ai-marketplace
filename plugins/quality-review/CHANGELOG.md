@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0
+
+- `code-reviewer` Step 2 item 7, an adversarial pass: state that only grows, extreme inputs (empty vs absent, 0/1/max, encoding boundaries, 320 px reflow), time and order (start vs release, unconditioned read-then-write) and wire contracts (serialized names, fake vs real parity). New `Adversarial-pass-only mode` for the review loop's round 1b (SPEC-09 retro P1).
+- `code-reviewer` Unknowns name a `confirming test` (≤ 30 lines) instead of "what would confirm it"; the review loop turns each into a proving test (SPEC-09 retro P2).
+- `path-guard.sh` accepts a file in a sibling linked worktree of the same repository (same `--git-common-dir`) and matches it from that worktree's own top level; a doc-writer in worktree `spec-09` was denied `.claude/worktrees/spec-09-docs/...` three times (SPEC-09 retro P7).
+
 ## 1.2.1
 
 - `code-reviewer` and `security-reviewer` state that the read-only hook denies redirection to a file and `tee`, so reviewers keep intermediate values in the reply instead of retrying (SPEC-08 retro P4).

@@ -102,6 +102,28 @@ OTHER=$(mktemp -d); git -C "$OTHER" init -q
 check $D "$OTHER/docs/x.md" deny
 rm -rf "$OTHER"
 
+# a SIBLING linked worktree (same --git-common-dir, session cwd in another worktree) is matched from
+# its own top level; a different repository or a plain folder next to the cwd stays outside
+git -C "$REPO" worktree add -q "$REPO/.claude/worktrees/a" -b wta 2>/dev/null
+git -C "$REPO" worktree add -q "$REPO/.claude/worktrees/b" -b wtb 2>/dev/null
+pushd "$REPO/.claude/worktrees/a" >/dev/null || exit 1
+B="$REPO/.claude/worktrees/b"
+check $D  "$B/docs/x.md" allow
+check $D  "$B/backend/README.md" allow
+check $D  "$B/docs/new-dir/deep/x.md" allow
+check $D  "$B/.claude/x.md" deny
+check $D  "$B/docs/plans/x.md" deny
+check $D  "$B/CLAUDE.md" deny
+check $D  "$B/src/app.ts" deny
+check $SP "$B/specs/SPEC-01-login.md" allow
+check $T  "$B/src/app.test.ts" allow
+check $T  "$B/src/app.ts" deny
+check $D  "$REPO/.claude/worktrees/plain/docs/x.md" deny
+OTHER=$(mktemp -d); git -C "$OTHER" init -q
+check $D  "$OTHER/docs/x.md" deny
+rm -rf "$OTHER"
+popd >/dev/null
+
 # a symlink inside the repository must not lead the agent outside it
 OUT=$(mktemp -d); ln -s "$OUT" "$REPO/escape"
 check $T "$REPO/escape/evil.test.ts" deny
