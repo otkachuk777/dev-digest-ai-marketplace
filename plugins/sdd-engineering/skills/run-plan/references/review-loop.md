@@ -6,6 +6,8 @@ Goal: zero blocking findings in at most 3 rounds, without re-reviewing code that
 
 ### 1. Review
 
+While review agents run, the main session does not edit files under review: collect all reports, then make one fix pass (a reviewer once read a dependency-rule config and CODEOWNERS that the main session was still editing). When the tree is uncommitted, the reviewer prompts say so: use `git status` and `git diff`, and read untracked files.
+
 | Round | Who | Model | Scope | Mode |
 |---|---|---|---|---|
 | 1 | architecture-reviewer ∥ security-reviewer ∥ code-reviewer — one message | sonnet · sonnet, effort **high** · sonnet | whole change: `$(git merge-base origin/<default> HEAD)..HEAD` | normal; pass the SPEC to security-reviewer (Untrusted inputs) |
