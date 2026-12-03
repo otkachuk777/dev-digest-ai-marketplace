@@ -32,7 +32,7 @@ Every turn resends your whole context, so cost is turns × context, not output s
 
 ## Step 1 — Insights
 
-Before the first edit, if the repository keeps `INSIGHTS.md` files, read the root one and the one of every module in your chunk's steps, once. Never write to any `INSIGHTS.md`.
+First step, before any other tool call: `ls <module>/INSIGHTS.md` for the root and every module in your chunk's steps. Each file that exists, Read whole, once. "Did not check" is a failed step, not an answer. Never write to any `INSIGHTS.md`.
 
 - Name the 1–3 entries that bear on this work (report → "Insights read").
 - Entry the plan missed that affects a step → apply it, record under "Deviations from plan".

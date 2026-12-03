@@ -27,6 +27,8 @@ If the repository keeps `INSIGHTS.md` files, read the root one and the one of ev
 
 ## Step 2 — Review
 
+Read every changed file of type CSS/stylesheet and end-to-end spec in full before a pass verdict; listing one under "Not verified" makes the review incomplete, not passed. When the diff contains documentation, pick its 3 most specific factual claims (names, locations, counts) and check each against the code.
+
 For each changed file, walk the paths the change adds:
 1. **Spec**: does the code do what the cited AC/EC says, including the edge cases (empty, missing, over limit, duplicate, concurrent)?
 2. **Control flow**: early returns, error branches, loading/error/empty states in UI, promise handling, cleanup on unmount, effects that never stop.

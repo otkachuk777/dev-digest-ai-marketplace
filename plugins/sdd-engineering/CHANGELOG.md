@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.10.1
+
+- `implementer` Step 1 and the `run-plan` implementer prompt: the first tool call is `ls <module>/INSIGHTS.md`; an existing file is read whole, and "did not check" is a failed step. In SPEC-10 chunk 1 skipped INSIGHTS because "if none apply, say so" read as an exit (SPEC-10 run retro P1).
+- `run-plan` Phase 2: when the main session has already run a Verify command on the same commit, the plan-verifier gets the log path and commit and cites it instead of re-running; it runs only commands without a log (SPEC-10 run retro P4).
+
 ## 1.10.0
 
 - `spec-creator` Round 1 step 6: when a feature adds, moves or resizes UI elements, ask whether the owner has seen a rendered mock at desktop and phone widths; if not, "build a throwaway mock first" is the first blocking question. In SPEC-10 a mock shown after approval found two layout problems and forced 12 new ACs and a second planner round.
