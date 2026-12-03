@@ -199,6 +199,7 @@ Unmapped skills: <name — why used> | none
 - Skills: <name> — <rule> (`<skill>/<file>` §<exact heading> — the implementer reads only this section)
 - Change: <what and how, concrete enough to implement without guessing>
 - Read first: <3–5 files the implementer needs before the first edit>
+- Mechanical: yes | no — `yes` only for a one-file change with no design decision and no new test logic (a seed script, moving a handler, renaming a symbol); anything else `no`
 - Verify: `cd <module> && <test command> <file>` → <expected> (checked against the real script)
 - Done when: <observable condition>
 
@@ -216,7 +217,7 @@ Unmapped skills: <name — why used> | none
 
 ## Final check
 
-- Every step has Covers, Files, Skills, Change, Read first, Verify, Done when; each Verify command was checked against the real script.
+- Every step has Covers, Files, Skills, Change, Read first, Mechanical, Verify, Done when; each Verify command was checked against the real script.
 - Every `AC-N`, `EC-N` and `NFR-N` is covered by a step's "Done when" or the Test plan, or listed under Out of scope with a reason.
 - No step adds behavior the requirements do not ask for; nothing was written to a spec.
 - Execution mode is set; in parallel mode every file has one owning group and Group 0 holds the shared seams; every group is split into chunks of 2–3 steps, and a step that edits more than about 8 non-test files, creates more than about 12 new files or crosses 3 packages has a chunk of its own, and two steps in one chunk touch at most 2 packages together.
