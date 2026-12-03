@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.10.0
+
+- `spec-creator` Round 1 step 6: when a feature adds, moves or resizes UI elements, ask whether the owner has seen a rendered mock at desktop and phone widths; if not, "build a throwaway mock first" is the first blocking question. In SPEC-10 a mock shown after approval found two layout problems and forced 12 new ACs and a second planner round.
+- `spec-creator` self-check item 12: an edge case about what different users see, or one that depends on state, names its governing AC (including kept ACs of a superseded spec) and states its preconditions. Self-check is now `12/12`.
+- `implementation-planner` Step 3: for a spec that amends earlier ACs, read each affected test whole and list every assertion the change makes false (`file:line → new expectation`), also inside blocks that otherwise stay.
+
 ## 1.9.0
 
 - `run-plan` Phase 0 step 0, a docs gate: the approved SPEC and plan go into a separate docs PR before any code, and its PR review (for example GitHub Copilot) is closed first; only the user may waive it. In SPEC-09 four plan defects were found by a PR review after chunks were running and two had reached code. `implementation-planner`'s final report names the gate on the line before `Next:`.
@@ -64,7 +70,8 @@
 ## 1.4.0
 
 - `run-plan` Phase 0 preflights the plan's Verify toolchain from the worktree before Build: each distinct Verify command (race detector, vulnerability scanner, integration task) is dry-run once on the smallest target, and a tool or flag error stops the run before chunk 1 instead of surfacing mid-chunk.
-- `implementer`: a formatter or lint check passes only when its output is empty; a listed file, including `<standard input>` from a piped check such as `tr -d '' < f | gofmt -l`, is a failure to fix before reporting.
+- `implementer`: a formatter or lint check passes only when its output is empty; a listed file, including `<standard input>` from a piped check such as `tr -d '
+' < f | gofmt -l`, is a failure to fix before reporting.
 - `workflow-retro` (`collect.py`) reads transcripts and writes `digest.md` / `digest.json` as UTF-8, so it no longer crashes on Windows (cp1252) on characters such as `≥`.
 - `workflow-retro` (`collect.py`) takes an agent's final report from its last `SubagentHandback` message when there is one, instead of the last assistant text line after it.
 - `path-guard.sh`: same worktree fix as `quality-review` 1.1.1 (shared copy).
