@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+
+- `architecture-reviewer` Step 3 item 4: "docs match code" only after checking the 3 most specific factual claims of the architecture documentation in the diff against the code (SPEC-10 run retro P2).
+
 ## 1.1.0
 
 - `architecture-reviewer` loads `onion-architecture` only for a layered TypeScript backend. Backend code in other languages is judged against the repository's docs and package layout, and the skill is reported as `not applicable — <stack>`.

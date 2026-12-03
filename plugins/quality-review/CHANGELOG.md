@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1
+
+- `code-reviewer` Step 2: every changed CSS and end-to-end spec file is read in full before a pass verdict (listing one under "Not verified" makes the review incomplete), and the 3 most specific factual claims of documentation in the diff are checked against the code (SPEC-10 run retro P2).
+
 ## 1.3.0
 
 - `code-reviewer` Step 2 item 7, an adversarial pass: state that only grows, extreme inputs (empty vs absent, 0/1/max, encoding boundaries, 320 px reflow), time and order (start vs release, unconditioned read-then-write) and wire contracts (serialized names, fake vs real parity). New `Adversarial-pass-only mode` for the review loop's round 1b (SPEC-09 retro P1).
