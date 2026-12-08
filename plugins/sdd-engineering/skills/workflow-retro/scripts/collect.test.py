@@ -204,6 +204,41 @@ def test_session_matching():
         assert t2["totals"]["interventions"] == 2
 
 
+def test_namespaced_and_command_matching():
+    """Real transcripts carry plugin-namespaced agent types and the run id inside <command-args> (TECH-10 retro P4)."""
+    with tempfile.TemporaryDirectory() as root:
+        p = os.path.join(root, "-repo-demo-app")
+        cmd = ("<command-message>sdd-engineering:run-plan</command-message>\n"
+               "<command-name>/sdd-engineering:run-plan</command-name>\n<command-args>TECH-10</command-args>")
+        # g: the real run: /run-plan TECH-10, namespaced SDD agents (one of them a plan-verifier)
+        write(f"{p}/g.jsonl", [human(0, cmd), asst(1, "g1", [tool("ga", "Agent", {
+            "subagent_type": "sdd-engineering:implementer", "prompt": "Implement chunk 1 of TECH-10"})])])
+        for aid, typ in [("g7", "sdd-engineering:implementer"), ("g8", "sdd-engineering:plan-verifier")]:
+            write(f"{p}/g/subagents/agent-{aid}.jsonl", [human(2, "go", side=True),
+                                                         asst(3, f"{aid}m", [{"type": "text", "text": "r"}], side=True)])
+            meta(f"{p}/g/subagents/agent-{aid}.meta.json", agentType=typ, description=aid, spawnDepth=1)
+        # h: a human prompt names the run and a namespaced SDD agent ran: not foreign
+        write(f"{p}/h.jsonl", [human(10, "fix the TECH-10 review finding"), asst(11, "h1", [{"type": "text", "text": "x"}])])
+        write(f"{p}/h/subagents/agent-h7.jsonl", [human(12, "go", side=True), asst(13, "h7m", [{"type": "text", "text": "r"}], side=True)])
+        meta(f"{p}/h/subagents/agent-h7.meta.json", agentType="sdd-engineering:implementer", description="i", spawnDepth=1)
+        # i: on a branch named after the run, but its SDD agents work on another run: foreign
+        br = human(20, "/sdd-engineering:run-plan TECH-11")
+        br["gitBranch"] = "docs/tech-10-cold-start-plan"
+        write(f"{p}/i.jsonl", [br, asst(21, "i1", [tool("ia", "Agent", {
+            "subagent_type": "sdd-engineering:implementer", "prompt": "Implement chunk 1 of TECH-11"})])])
+
+        skipped = []
+        sel = collect.select_sessions(root, "TECH-10", "*demo-app*", skipped=skipped)
+        assert [s["id"] for s in sel] == ["g", "h"], [s["id"] for s in sel]
+        assert sel[0]["matched_by"].startswith("command:"), sel[0]["matched_by"]
+        assert [s["id"] for s in skipped] == ["i"], skipped
+        assert [s["id"] for s in collect.select_sessions(root, "TECH-10", "*demo-app*", include_foreign=True)] == ["g", "h", "i"]
+
+        d = collect.build_digest(root, "TECH-10", "*demo-app*")
+        assert d["rework"]["plan_verifier_runs"] == 1, d["rework"]
+        assert {s["id"]: s["phase"] for s in d["sessions"]}["g"] == "impl"
+
+
 def main():
     with tempfile.TemporaryDirectory() as root:
         build(root)
@@ -282,6 +317,7 @@ def main():
         assert collect.build_digest(empty, "SPEC-99", "*demo-app*")["sessions"] == []
 
     test_session_matching()
+    test_namespaced_and_command_matching()
     test_default_pattern()
     test_default_pattern_from_a_worktree()
     test_default_pattern_for_a_session_id()

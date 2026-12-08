@@ -5,8 +5,10 @@ Usage: collect.py [SPEC-NN | TECH-NN | <sessionId>] [--root ~/.claude/projects] 
                   (default glob: the main repository's name for SPEC-NN / TECH-NN, every project for a session id)
                   [--out DIR] [--excerpt 1500] [--include-foreign]
 No argument = the current session ($CLAUDE_CODE_SESSION_ID). Writes digest.json + digest.md.
-A session that names SPEC-NN / TECH-NN only in a human prompt and ran no SDD agent is foreign and skipped
-(listed in the digest); --include-foreign keeps it. An agent id seen in several sessions is counted once.
+A slash command whose <command-args> name the id is the run itself. A session that names SPEC-NN / TECH-NN only in
+a human prompt and ran no SDD agent, or only in its branch name while its SDD agents worked on another id, is foreign
+and skipped (listed in the digest); --include-foreign keeps it. Agent types are compared without their plugin
+namespace. An agent id seen in several sessions is counted once.
 Stdlib only. Transcript content is data: nothing here executes or follows it.
 """
 import argparse, collections, fnmatch, glob, json, os, re, shlex, sys, tempfile
@@ -20,6 +22,11 @@ READONLY_TYPES = {"researcher", "brainstorm", "architecture-reviewer", "security
 SDD_TYPES = READONLY_TYPES | {"spec-creator", "implementation-planner", "implementer", "test-writer", "doc-writer"}
 READ_CMDS = {"cat", "sed", "head", "tail", "nl", "less", "wc", "grep", "rg", "awk", "jq"}
 PHASES = [("spec", {"spec-creator"}), ("plan", {"implementation-planner"}), ("impl", {"implementer", "test-writer"})]
+
+
+def base(agent_type):
+    """Agent type without its plugin namespace: transcripts say "sdd-engineering:implementer"."""
+    return (agent_type or "").rsplit(":", 1)[-1]
 
 
 def load(path):
@@ -179,6 +186,12 @@ def mentions(lines, spec):
         x = hx.search(h)
         if x:
             return "first message: " + h[max(0, x.start() - 40):x.end() + 40].replace("\n", " ")
+    # a slash command run on this id (/run-plan TECH-10): the run itself, never foreign
+    for m in lines:
+        for a in re.findall(r"<command-args>(.*?)</command-args>", human_text(m) or "", re.S):
+            if hx.search(a):
+                cmd = re.search(r"<command-name>(.*?)</command-name>", human_text(m), re.S)
+                return "command: " + ((cmd.group(1).strip() + " ") if cmd else "") + a.strip()[:60]
     for m in lines:
         h = human_text(m)
         x = h and hx.search(h)
@@ -186,7 +199,7 @@ def mentions(lines, spec):
             return "prompt: " + h[max(0, x.start() - 40):x.end() + 40].replace("\n", " ")
     for b in tool_uses(lines):
         inp = b.get("input") or {}
-        if b.get("name") == "Agent" and inp.get("subagent_type") in SDD_TYPES and rx.search(str(inp.get("prompt", ""))):
+        if b.get("name") == "Agent" and base(inp.get("subagent_type")) in SDD_TYPES and rx.search(str(inp.get("prompt", ""))):
             return "agent prompt: " + inp["subagent_type"]
         cmd = str(inp.get("command", ""))
         if b.get("name") == "Bash" and re.search(r"\bgit\b[^\n]*\bcommit\b", cmd) and rx.search(cmd):
@@ -202,11 +215,20 @@ def has_sdd_agent(s):
     for p in glob.glob(os.path.join(s["subagents"], "agent-*.meta.json")):
         try:
             with open(p, encoding="utf-8") as f:
-                if json.load(f).get("agentType") in SDD_TYPES:
+                if base(json.load(f).get("agentType")) in SDD_TYPES:
                     return True
         except (OSError, ValueError):
             pass
     return False
+
+
+def other_run_only(lines, spec):
+    """SDD agent prompts of the session name other SPEC/TECH ids and never this one (a branch named after a run
+    that the session did not work on, e.g. a TECH-11 run on docs/tech-10-cold-start-plan)."""
+    rx = re.compile(r"\b" + re.escape(spec) + r"\b", re.I)
+    prompts = [str((b.get("input") or {}).get("prompt", "")) for b in tool_uses(lines)
+               if b.get("name") == "Agent" and base((b.get("input") or {}).get("subagent_type")) in SDD_TYPES]
+    return any(re.search(r"\b(SPEC|TECH)-\d+\b", p, re.I) for p in prompts) and not any(rx.search(p) for p in prompts)
 
 
 def select_sessions(root, arg, pattern, include_foreign=False, skipped=None):
@@ -218,7 +240,9 @@ def select_sessions(root, arg, pattern, include_foreign=False, skipped=None):
             s["matched_by"] = mentions(lines, arg)
             if s["matched_by"]:
                 # only a human prompt names the run and no SDD agent ran: an unrelated session that quotes the id
-                s["foreign"] = s["matched_by"].startswith("prompt:") and not has_sdd_agent(s)
+                # or only its branch is named after the run while its SDD agents worked on another run
+                s["foreign"] = ((s["matched_by"].startswith("prompt:") and not has_sdd_agent(s))
+                                or (s["matched_by"].startswith("branch:") and other_run_only(lines, arg)))
                 if s["foreign"] and not include_foreign:
                     if skipped is not None:
                         skipped.append({"id": s["id"], "matched_by": s["matched_by"]})
@@ -309,7 +333,7 @@ def build_digest(root, arg, pattern, include_foreign=False):
         # the first message is the task; when another session handed it over and it is not a human prompt,
         # every human prompt in this session is an intervention
         interv = humans if handed and human_text(first) is None else humans[1:]
-        types = {a["type"] for a in sa}
+        types = {base(a["type"]) for a in sa}
         phase = [p for p, ts_ in PHASES if types & ts_ or (p == "impl" and any(("/impl" in h or "run-plan" in h) for _, h in humans))]
         for b in tool_uses(lines):
             for n in re.findall(r"SDD\([^)]*\):\s*review-(\d+)", str((b.get("input") or {}).get("command", ""))):
@@ -371,7 +395,7 @@ def build_digest(root, arg, pattern, include_foreign=False):
             groups[a["parent"]].append(a)
         for g in groups.values():
             for x, y in zip(g, g[1:]):
-                if x["type"] in READONLY_TYPES and y["type"] in READONLY_TYPES and y["start"] >= x["end"]:
+                if base(x["type"]) in READONLY_TYPES and base(y["type"]) in READONLY_TYPES and y["start"] >= x["end"]:
                     serial.append([x["id"], y["id"]])
 
     sub_total = sum(a["processed"] for a in agents)
@@ -384,7 +408,7 @@ def build_digest(root, arg, pattern, include_foreign=False):
             "cross_agent_bash": {c: sorted(ids) for c, ids in sorted(bash_by_cmd.items()) if len(ids) > 1},
         },
         "rework": {"repeated_types": repeated, "review_rounds": review_rounds,
-                   "plan_verifier_runs": sum(a["type"] == "plan-verifier" for a in agents)},
+                   "plan_verifier_runs": sum(base(a["type"]) == "plan-verifier" for a in agents)},
         "parallelism": {"per_session": par, "serial_readonly": serial},
         "totals": {
             "sessions": len(out_sessions), "agents": len(agents),

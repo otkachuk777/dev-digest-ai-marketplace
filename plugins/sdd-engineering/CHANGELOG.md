@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.11.0
+
+From the ALMA TECH-10 run-plan retro (`docs/workflow-retros/2026-12-08+tech-10.md`, P1–P4):
+
+- `implementer`: the red run is a gate before the first edit of a non-test file in a step; production code written first is reverted, the tests are run red, then it is re-applied; a later mutation check is a Deviation, not a substitute (P1).
+- `implementer`: absence tests (no I/O, no call, no goroutine) never rely on `Gosched`, sleeps or "nothing yet"; they synchronise on an event that must come first, and the mutation fails N/N under the runner's repeat flag (P2).
+- `run-plan` G3: Follow-ups go under a heading that says they need no decision for the merge, and the message ends with a numbered "Decisions needed" list (P3).
+- `workflow-retro` (`collect.py`): agent types are compared without their plugin namespace, so namespaced SDD agents count for foreign-session detection, agent-prompt matching, the phase, serial read-only pairs and plan-verifier runs (they read 0 before); a slash command whose `<command-args>` name the id matches as `command:`; a branch-only match is foreign when the session's SDD agent prompts name only another id (P4).
+
 ## 1.10.5
 
 - `plan-verifier`: a numeric NFR row reports the measured value next to the limit; a test that asserts the limit and prints no number is `Partially met — no measured value`. `implementer` report gets a `Measured:` line and the performance test logs the value (issue #37).
