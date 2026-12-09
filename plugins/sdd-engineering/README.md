@@ -5,7 +5,7 @@ A Spec Driven Development workflow for Claude Code: write a testable spec, plan 
 ## The flow
 
 ```text
-spec-creator ──▶ approved SPEC ──▶ implementation-planner ──▶ approved plan ──▶ run-plan
+spec-creator ──▶ approved SPEC ──▶ implementation-planner ──▶ plan-reviewer ──▶ approved plan ──▶ docs PR ──▶ run-plan
                                                                                    │
                   implementer (fresh per chunk) ◀── build ◀────────────────────────┤
                   plan-verifier (gate) ◀── review loop: architecture · code · security
@@ -21,6 +21,7 @@ Spec and plan are made by hand, one human gate each; `run-plan` refuses to start
 | `sdd-engineering:spec-creator` | writes spec files only | Turns a feature idea and its design sources into an EARS spec. Round 1 returns questions and writes nothing. |
 | `sdd-engineering:implementation-planner` | writes a plan file only | Reviews the requirements, asks what is unclear, runs a brainstorm per open technical fork, produces a Development Plan with chunks. |
 | `sdd-engineering:implementer` | edits code | Executes one chunk of the plan, test first, and reports evidence. Never commits. |
+| `sdd-engineering:plan-reviewer` | read-only | Reviews the spec and the plan with a fresh context before the docs PR, and every fix diff before its push: degraded states, shared lifetimes, stamps, wiring, library edges, cross-step consistency, worst-case invariants, hidden items, waits over parallel work. |
 | `sdd-engineering:plan-verifier` | read-only | Checks every plan item and requirement against the code and re-runs the plan's Verify commands. |
 
 ## Skills
@@ -63,7 +64,7 @@ Claude Code ignores `hooks:` in a plugin agent's frontmatter, so the limits are 
 
 | Script | Agents | Rule |
 |---|---|---|
-| `readonly-bash-guard.sh` | `spec-creator`, `implementation-planner`, `plan-verifier` | Denies write-shaped Bash commands. |
+| `readonly-bash-guard.sh` | `spec-creator`, `implementation-planner`, `plan-verifier`, `plan-reviewer` | Denies write-shaped Bash commands. |
 | `path-guard.sh` | `spec-creator` (specs), `implementation-planner` (plans) | Allows writes only to spec files or draft plan files. |
 | `agent-type-guard.sh` | `spec-creator`, `implementation-planner` | May start only `researcher` and `brainstorm`, always in the foreground. |
 | `browser-url-guard.sh` | `spec-creator` | View-only browsing of `localhost`, `127.0.0.1` and `*.figma.com`. Needs the Playwright plugin. |

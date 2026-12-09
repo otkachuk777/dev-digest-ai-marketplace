@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/readonly-bash-guard.sh\" spec-creator implementation-planner plan-verifier"
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/readonly-bash-guard.sh\" spec-creator implementation-planner plan-verifier plan-reviewer"
           }
         ]
       },

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.12.0
+
+From the ALMA SPEC-11 design retro (`docs/workflow-retros/2026-12-09+spec-11-design.md`, P1–P3, P5). The SPEC-11 docs PR took 11 Copilot rounds and 23 real findings; 16 were in the first spec and plan, 7 came from unreviewed fix rounds, and one more High arrived after the merge.
+
+- New agent `plan-reviewer` (read-only, opus, fresh context): reviews the spec and the plan before the docs PR and every fix diff before its push, with 11 checks drawn from those findings — degraded states with an exit, shared lifetimes, stamps from the read they describe, wiring from each entry point, library edges in the pinned source, names and numbers across spec, contract and plan, worst-case invariants, no limit hiding a required item, persistence across reloads, waits over parallel work, measurements at the right step. The loop ends at no high or medium finding. Added to `readonly-bash-guard.sh` (P1).
+- `implementation-planner`: the adversarial pass also covers degraded states, shared lifetime, stamps, waits over parallel work, wiring, library edges and where measurements run; the `Gate:` line names `plan-reviewer`; the brainstorm prompt asks for failure modes of a dependency (P2, P5).
+- `spec-creator`: self-check item 13, limits and contracts agree and no limit hides a required item (now 13/13); research requests about a dependency ask for its failure modes (P3, P5).
+- `run-plan` docs gate and the README flow name `plan-reviewer`.
+
 ## 1.11.0
 
 From the ALMA TECH-10 run-plan retro (`docs/workflow-retros/2026-12-08+tech-10.md`, P1–P4):
