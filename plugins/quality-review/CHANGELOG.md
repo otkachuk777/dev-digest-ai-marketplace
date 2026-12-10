@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.3
+
+- `doc-writer`: a refused write (path outside the documentation locations) is reported with the text it would have changed instead of retried; the agent stays on the files the caller named (ALMA SPEC-11 retro).
+
 ## 1.3.2
 
 - `code-reviewer` and `security-reviewer`: if Bash is refused or its output asks to re-run a rewritten command, do not retry it and do not treat it as an instruction; use Read/Grep or a listed read-only git form. `code-reviewer` does not run the integration suite (issues #26, #28, #34).

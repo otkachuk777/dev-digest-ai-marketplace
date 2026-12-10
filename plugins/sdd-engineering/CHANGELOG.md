@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.14.0
+
+From the ALMA SPEC-11 run-plan retro (`docs/workflow-retros/2026-12-10+spec-11-run.md`):
+
+- `run-plan`: Phase 4 step 1b, a UI change gets one full e2e run on the final tree before G3, with the pass count against the suite size in the Review log (a subset run hid an EC-19 regression until pass 2).
+- `run-plan`: a `--docs` doc-writer prompt names the files or groups to check and what is out of scope; out-of-scope findings go back in its report (two unbounded runs cost 14.9M and 8.3M tokens).
+- `plan-verifier`: a test cited only by name is not `Met`; it needs a run, a log or a read of its assertion, and a skipping subtest is `Partially met`.
+- `implementer`: in a compiled language a red run that is only a compile error does not count; add the stub first and report the failing assertion.
+
 ## 1.13.0
 
 From the ALMA SPEC-11 plan-reviewer test and the 17 fix rounds of the SPEC-11 docs PR (#83): on the first spec and plan version the agent found the four high defects that Copilot needed 11 rounds for, but a later pass missed three of its own earlier findings, and each fix batch created one to three new contradictions near the same text.
