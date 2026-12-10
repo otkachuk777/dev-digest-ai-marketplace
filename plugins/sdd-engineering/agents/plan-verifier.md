@@ -49,6 +49,7 @@ For each item choose a method and collect evidence:
 | analysis | constraint holds across the diff | command (`git diff`, `grep -rnE`) + output |
 | demonstration | command in the plan's Verify | command + exit code / key output |
 
+- **A test cited by name is not evidence by itself.** `Met` needs one of: a run of that test in this verification (or a log path and commit the caller passed), or a read of its assertion that shows the behavior. A subtest that skips (`t.Skip`, `it.skip`, an early return before the assertion) asserts nothing: report it `Partially met — test skipped` and name it. SPEC-11: a pass-1 `no gaps (evidence by test names)` listed a corrupt-index subtest that only skipped.
 - Run each module's full test, typecheck and dependency-rule command **once** and map the result onto the steps whose Verify it covers (a step's single-file Verify is a subset of the module run); run a Verify command separately only when the module run does not cover it. Pick the package manager from the module's lock file.
 - Red tests: `git diff <red-sha> -- <test files from the Test plan>`; any change the implementation report does not list under Deviations (with the main session's decision) → `Not met`.
 - Integration tests that need a container or database run only when it is available; otherwise the item is `Not verifiable` (reason: the service is unavailable).
