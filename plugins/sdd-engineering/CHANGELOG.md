@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.13.0
+
+From the ALMA SPEC-11 plan-reviewer test and the 17 fix rounds of the SPEC-11 docs PR (#83): on the first spec and plan version the agent found the four high defects that Copilot needed 11 rounds for, but a later pass missed three of its own earlier findings, and each fix batch created one to three new contradictions near the same text.
+
+- `plan-reviewer`: every check now ends with a pass line that names what was examined and the source line that proves it; checks without evidence get a second pass from the other end (code and library source first) and are reported as `not verified`, never as "nothing found". The verdict lists the `not verified` checks.
+- `plan-reviewer`: new optional input `previous:` (the last report); the agent re-checks its own earlier findings first and marks each closed, open, or closed with a new defect next to it.
+- `plan-reviewer`: new checks 12 (a contract rule against an allowed degraded state) and 13 (state that crosses a parser or block boundary); check 6 also tests every schema limit against the longest spec example; check 7 tests the whole range, with each free variable growing without bound; check 11 requires a peak to be read after the whole workload in a clean process, with no stale artefact able to satisfy it.
+- Model test (ALMA SPEC-11, Sonnet instead of the opus default): on the first spec and plan version Sonnet found 2 of the 4 high defects Opus found (first-failure wait, shared lifetime across sets) and missed the Runner wiring and the empty-builder panic; on the later PR branch it missed the defects that the later Opus passes and Copilot found (a stale load replacing a newer one, backslash doubling in the re-parse). It also found defects Opus did not (an untested analyser pin, prewarm CPU contention). The default stays `model: opus`; a Sonnet pass is a cheaper second opinion, not a replacement.
+
 ## 1.12.0
 
 From the ALMA SPEC-11 design retro (`docs/workflow-retros/2026-12-09+spec-11-design.md`, P1–P3, P5). The SPEC-11 docs PR took 11 Copilot rounds and 23 real findings; 16 were in the first spec and plan, 7 came from unreviewed fix rounds, and one more High arrived after the merge.
