@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.14.1
+
+From the ALMA TECH-12 run-plan retro (`docs/workflow-retros/2026-12-10+tech-12.md`, proposals P1–P4, each a single observation):
+
+- `run-plan`: user-facing messages (status, G3, questions) follow the language of the user's last prompt, not of the slash command (G3 had to be repeated in Ukrainian).
+- `run-plan`: a step that records a red baseline for a numeric acceptance bar gets its own `chunk-<k>-red` commit, so plan-verifier can re-check the "before" number (it came back `Partially met` from a single `chunk-1` commit).
+- `run-plan`: reviewer and plan-verifier prompts ask to list every check a denied command or write prevented; the main session runs those (`go mod tidy -diff` and a reviewer's mutation run stayed unverified).
+- `implementer`: test-before-code covers every test a step lists (guard, equivalence, concurrency, shape tests), not only AC tests; four Step 2 tests were written after the production file and never ran red.
+
 ## 1.14.0
 
 From the ALMA SPEC-11 run-plan retro (`docs/workflow-retros/2026-12-10+spec-11-run.md`):
