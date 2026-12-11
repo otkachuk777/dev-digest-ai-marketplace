@@ -23,6 +23,9 @@ printf '# Plan\n- Source: `specs/SPEC-07-x.md` (Status: approved)\n' > drafts/sp
 check drafts/spec-07-x.md 'phase=setup .*plan=drafts/spec-07-x.md' 'draft plan path given'
 printf '# Plan\n- Source: specs/SPEC-07-x.md\n' > docs/plans/2026-10-02+x.md
 expect 'phase=setup .*plan=docs/plans/2026-10-02\+x.md' 'archived plan, nothing done'
+printf '# Plan\n- Source: technical task, no behaviour change (TECH-12). Follow-up to SPEC-07\n' > docs/plans/2026-10-03+tech-12.md
+expect 'phase=setup .*plan=docs/plans/2026-10-02\+x.md' 'a later plan that only mentions the spec in its Source line is not picked'
+rm docs/plans/2026-10-03+tech-12.md
 mv docs/plans/2026-10-02+x.md docs/cc-plans/2026-10-02+x.md
 expect 'phase=setup .*plan=docs/cc-plans/2026-10-02\+x.md' 'plan archived under the alternative directory'
 out=$(SDD_PLAN_DIRS="elsewhere" "$S" SPEC-07); echo "$out" | grep -q 'phase=blocked-plan' && echo "ok   SDD_PLAN_DIRS overrides the search" || { echo "FAIL SDD_PLAN_DIRS: $out"; fail=1; }
