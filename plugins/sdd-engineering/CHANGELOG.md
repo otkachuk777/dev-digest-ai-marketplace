@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.14.2
+
+From the ALMA SPEC-11 amendment run-plan retro (`docs/workflow-retros/2026-12-11+spec-11-amend.md`, proposals P1–P4, each a single observation):
+
+- `impl-status.sh`: when several plans name an id on their `- Source:` line, plans whose first id there is ours win over plans that only mention it (a TECH plan "follow-up to SPEC-11" was picked for `SPEC-11`); a note on stderr lists the candidates.
+- `run-plan`: every implementer prompt repeats "Use Write/Edit for files, no shell heredocs" (two of four implementers used python heredocs although `implementer.md` forbids it).
+- `run-plan` review loop: a finding that ends in a console error the e2e guard fails on (a duplicate React key) is `fix`, not `defer`, whatever severity the reviewer gave.
+- `run-plan`: doc-writer prompts add a turn budget of about 25–40 and "read each file once, whole" (a docs-check run used 2.1M tokens by re-reading three files 3–5 times).
+
 ## 1.14.1
 
 From the ALMA TECH-12 run-plan retro (`docs/workflow-retros/2026-12-10+tech-12.md`, proposals P1–P4, each a single observation):

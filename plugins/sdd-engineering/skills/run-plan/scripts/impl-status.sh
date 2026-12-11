@@ -33,9 +33,18 @@ done
 
 # The planner template names its spec on a `- Source:` line; a mere mention elsewhere does not count.
 if [ "$PLAN" = none ]; then
+  # A `- Source:` line may name another id as a mere reference ("TECH-12 ... follow-up to SPEC-11"). Prefer the plans
+  # whose FIRST id on the Source line is ours; fall back to any plan that names it.
   for d in ${SDD_PLAN_DIRS:-docs/plans docs/cc-plans}; do
-    PLAN=$(grep -lE "^- Source: .*$ID([^0-9]|\$)" "$d"/*.md 2>/dev/null | tail -1)
-    [ -n "$PLAN" ] && break
+    ANY=$(grep -lE "^- Source: .*$ID([^0-9]|\$)" "$d"/*.md 2>/dev/null)
+    [ -n "$ANY" ] || continue
+    OWN=$(for f in $ANY; do
+      [ "$(grep -m1 -E '^- Source: ' "$f" | grep -oE '(SPEC|TECH)-[0-9]+' | head -1)" = "$ID" ] && echo "$f"
+    done)
+    PICK=${OWN:-$ANY}
+    PLAN=$(printf '%s\n' "$PICK" | tail -1)
+    [ "$(printf '%s\n' "$PICK" | wc -l)" -gt 1 ] && echo "note: several plans name $ID, using the newest by file name: $(printf '%s' "$PICK" | tr '\n' ' ')" >&2
+    break
   done
   [ -n "$PLAN" ] || PLAN=none
 fi
