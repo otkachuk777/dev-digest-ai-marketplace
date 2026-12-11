@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.14.4
+
+From the ALMA SPEC-12 PR 2 run-plan retro (`docs/workflow-retros/2026-12-11+spec-12-pr2.md`, proposals P1–P4):
+
+- `run-plan` review loop: a finding class that returns as a new major after two fix passes stops the loop; the owner chooses once between accepting the residual (a list repeated in later prompts as "owner-accepted, do not re-raise") and a redesign. At G3, a nit in a heuristic detector, filter or parser is marked "widening this has a cost" (four re-review rounds on one IP-literal class).
+- `run-plan` review loop: for a detector or filter, the re-review prompt lists the spec row's input classes and one reviewer runs a cross-product probe and returns every bypassing class; fixers add the same table test.
+- `implementation-planner`: a Verify line with a time or size bound names the worst-case fixture shape (input size, density, reference implementation), not only the bound (NFR-6 was tested on a 1-entry golden file).
+- `run-plan` G3: a docs check runs after the code is frozen, queued while a fix or re-review round is open; one resumed doc-writer pass covers later changes to documented statements.
+
 ## 1.14.3
 
 From the ALMA SPEC-12 PR 1 run-plan retro (`docs/workflow-retros/2026-12-11+spec-12-pr1.md`, proposals P1–P4, each a single observation):
