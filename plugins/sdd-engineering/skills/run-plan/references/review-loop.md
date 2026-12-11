@@ -29,6 +29,8 @@ For each prior finding: resolved | open | regressed, with evidence. New findings
 
 code-reviewer gets the same re-review prompt (prior list = `C<n> | severity | file:line | problem`).
 
+When the changed code is a detector or filter (a function that returns a verdict on untrusted text), the re-review prompt also lists the input classes of the spec row (prefix, suffix, separators, encodings) and asks **one** reviewer to run a cross-product probe in a scratch test outside the repo (or in the chunk's own test) and return every bypassing input class, not the first. Fixers run the same cross-product as a table test in the chunk. (SPEC-12 PR 2: four narrow-delta re-reviews found the bypasses of one IP-literal check one set at a time, hand-traced only.)
+
 ### 2. Triage (main session)
 
 Number findings by reviewer: `A<n>` architecture, `S<n>` security, `C<n>` code-reviewer. Dedupe by `file:line + rule` (keep the higher severity, list both ids). Then one class per finding:
@@ -77,4 +79,5 @@ Append to the archived plan (committed with the round):
   - a finding oscillates — `resolved` in one round, `open`/`regressed` again later;
   - the implementer returns `can't` for the same id twice;
   - a reviewer and the implementer disagree twice on the same id (the reviewer re-flags what the implementer says is intended).
+- **Finding class stop rule:** a finding class (same file, same function, same kind of input) that comes back as a new major after two fix passes stops the loop. The main session asks the owner once to choose (a) accept the residual, with a written list that is repeated in every later reviewer prompt as "owner-accepted, do not re-raise", or (b) redesign (an allowlist or a parser instead of a blacklist). (SPEC-12 PR 2: four re-review rounds, about 2.2M tokens, each returned the next member of one class, delimiters around an IP literal.)
 - Never lower a severity or close a finding just to leave the loop; only the user's decision or a refuted premise (`dispute`) does that, and the Review log records why.
