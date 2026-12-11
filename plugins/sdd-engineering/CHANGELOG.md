@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.14.3
+
+From the ALMA SPEC-12 PR 1 run-plan retro (`docs/workflow-retros/2026-12-11+spec-12-pr1.md`, proposals P1–P4, each a single observation):
+
+- `run-plan`: for a plan over about 800 lines, implementer prompts list exact line ranges to read once, instead of "read in pages" (all five implementers re-read a 1,598-line plan 3–5 times).
+- `run-plan` review loop: before `prove`, the main session tries to refute an `Unknown` with one `Grep` or `Read` of the reviewer's premise (a "HEAD logs a line" finding was refuted by the router's method allow-list).
+- `implementation-planner`: a Verify mutation is "mutation → test expected red" and must be observable; comparisons get test rows on each side of the boundary and one past it; a name a step calls existing is grepped, a missing one becomes a "create" line (a nil-safe helper made one listed mutation unobservable; a plan named a builder that did not exist).
+- `plan-reviewer`: new checks 14 (named things exist) and 15 (a Verify mutation can go red).
+
 ## 1.14.2
 
 From the ALMA SPEC-11 amendment run-plan retro (`docs/workflow-retros/2026-12-11+spec-11-amend.md`, proposals P1–P4, each a single observation):
