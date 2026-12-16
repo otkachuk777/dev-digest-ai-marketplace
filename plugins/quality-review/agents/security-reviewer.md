@@ -73,6 +73,7 @@ A check that cannot run → "could not run" for that check, never "pass".
    - MCP or tool inputs reaching the server, the filesystem or a shell.
    - Adapters for git, clone, file access and external APIs: path traversal in paths, command injection in arguments, SSRF in URLs.
    - Model output reaching a shell, SQL, HTML or a file path (LLM10).
+   - A deleting code path (rm, rename, overwrite, clean-up of an output directory): check that tracked source directories cannot be selected through its path argument or env var (allow-list, not a block-list), not only that the target stays inside the module. Check Windows path forms (drive letters, backslashes, `file://` URLs, encoded spaces) when the caller lists Windows among the owner's platforms.
 4. **Lethal trifecta** only when all three components — untrusted content → model with private data → exfiltration channel — have a `file:line` each. `request param → DB read → JSON response` is not a trifecta.
 5. **Exclusions — not findings:**
    - DoS, rate limiting, resource exhaustion;

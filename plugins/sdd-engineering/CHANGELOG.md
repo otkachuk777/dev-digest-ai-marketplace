@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.14.5
+
+From the SPEC-01 run-plan retro (`docs/workflow-retros/2026-12-16+spec-01.md`, proposals P1–P5, P7, P8):
+
+- `implementer` and `run-plan` chunk prompt: a step that deletes, renames or overwrites paths is tested only against a `mkdtemp` sandbox, with an allow-list of deletable paths and `git status --short` after every red run (two real source directories were deleted by red runs).
+- `implementer` and `run-plan`: every chunk report carries `Red runs` and `Mutation checks` lines; a report without them is re-run before the next chunk.
+- `implementation-planner`: plan paths are repo-relative, no worktree path (15 "outdated path" overrides).
+- `run-plan`: the orchestrator checks `INSIGHTS.md` once and passes the result in agent prompts instead of 19 agents running `ls`.
+- `run-plan`: reviewer prompts state the owner's platforms; preflight runs the e2e smoke command and checks language server and test runners before chunk 1 (Astro 7.4 daemonizes under agent env vars).
+- `spec-creator`: an EC with a data-dependent literal input states how the outcome was checked or describes the input by property.
+
 ## 1.14.4
 
 From the ALMA SPEC-12 PR 2 run-plan retro (`docs/workflow-retros/2026-12-11+spec-12-pr2.md`, proposals P1–P4):

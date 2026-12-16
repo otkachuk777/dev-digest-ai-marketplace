@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.4
+
+From the SPEC-01 run-plan retro (`docs/workflow-retros/2026-12-16+spec-01.md`, proposals P5, P6):
+
+- `code-reviewer`, `security-reviewer`: checks for Windows path forms (when the caller lists Windows), browser getters that throw on access (`caches`, `localStorage`, `indexedDB`), and containment of deleting code paths against tracked source directories.
+- `doc-writer`: no time-sensitive wording ("not yet", "pending", PR numbers); read the named files once.
+
 ## 1.3.3
 
 - `doc-writer`: a refused write (path outside the documentation locations) is reported with the text it would have changed instead of retried; the agent stays on the files the caller named (ALMA SPEC-11 retro).
