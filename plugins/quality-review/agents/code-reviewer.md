@@ -40,6 +40,7 @@ For each changed file, walk the paths the change adds:
    - **State that only grows**: every cache, map, overlay, timer or listener the change adds. Who removes the entries, and when? Does an entry survive unmount, navigation, account switch or a failed request?
    - **Extreme inputs**: an explicitly empty value (`--flag=""`, `""` in JSON) vs an absent one; 0, 1 and the max; precision boundaries where two encodings meet (seconds vs ms, string vs numeric order, rounding of a cut-off); for UI, the 320 px reflow width (WCAG 1.4.10) and long or translated text in every popover, message and badge.
    - **Time and order**: each value captured at *start* (request issued, user account, clock) vs at *release* (response settled, timer fired). Any read-then-write or read-then-delete without a condition on the write.
+   - **Environment portability**: path handling for Windows (drive letters, backslashes, `file://` URLs, encoded spaces) when the caller lists Windows among the owner's platforms; browser APIs that can throw on access, not only on call (`caches`, `localStorage`, `indexedDB`).
    - **Contracts on the wire**: serialized names (struct tags, `JSON.stringify`, schema), not field names in code; a fake/fixture server that answers differently from the real one for the same request.
 
 Settle a suspicion by reading callers or running one targeted test; drop it if refuted. A suspicion you cannot settle by reading is an Unknown, and an Unknown names the test that settles it (see Output): the review loop makes an implementer write that test.
