@@ -56,7 +56,15 @@ case "$LAST" in review-*) ROUND=$(( ${LAST#review-} + 1 ));; esac
 
 [ "$STATUS" = technical ] && [ "$PLAN" != none ] && grep -qE '^- Plan status: implemented' "$PLAN" && STATUS=implemented
 
-if [ "$STATUS" = implemented ]; then
+# An amendment plan (`- Source:` names an "Amendment") re-opens an implemented spec: treat the spec as approved, so a
+# fresh session starts the amendment (setup, then build/review by its markers) instead of reporting "done".
+AMEND=0
+[ "$PLAN" != none ] && grep -m1 -E '^- Source: ' "$PLAN" | grep -qi 'amendment' && AMEND=1
+[ "$STATUS" = implemented ] && [ "$AMEND" = 1 ] && [ "$LAST" != none ] && STATUS=approved
+
+if [ "$STATUS" = implemented ] && [ "$AMEND" = 1 ]; then
+  PHASE=setup      # amendment not started: no SDD markers yet
+elif [ "$STATUS" = implemented ]; then
   # Squash at G3 removes the markers; an implemented spec is either at Final (PR not opened) or done.
   case "$LAST" in none) PHASE=done;; *) PHASE=final;; esac
 elif [ "$STATUS" != approved ] && [ "$STATUS" != technical ]; then PHASE=blocked-spec   # run spec-creator, get it approved
