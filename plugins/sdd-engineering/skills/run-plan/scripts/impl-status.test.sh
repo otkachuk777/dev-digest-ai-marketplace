@@ -42,6 +42,15 @@ expect 'phase=final' 'implemented, markers present'
 git reset -q --soft "$BASE" && git commit -q --allow-empty -m "feat: x (SPEC-07)"
 expect 'phase=done' 'implemented, squashed'
 
+# ---- amendment plan on an implemented spec ----
+printf '# Plan\n- Source: specs/SPEC-07-x.md (Amendment 1)\n' > docs/plans/2026-10-05+x-amend.md
+expect 'phase=setup .*status=implemented .*plan=docs/plans/2026-10-05\+x-amend.md' 'amendment plan on implemented spec: setup, not done'
+mark plan
+expect 'phase=build .*last=plan' 'amendment started: build by markers'
+git reset -q --soft "$BASE" && git commit -q --allow-empty -m "feat: x amendment (SPEC-07)"
+rm docs/plans/2026-10-05+x-amend.md
+expect 'phase=done' 'implemented, no amendment plan: done again'
+
 # ---- technical plans: TECH-NN, no spec ----
 BASE=$(git rev-parse HEAD)
 tech() { check TECH-03 "$1" "$2"; }

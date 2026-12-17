@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.15.0
+
+From the ALMA SPEC-03 readability run-plan retro (`docs/workflow-retros/2026-12-17+spec-03-readability.md`, proposals P1–P4):
+
+- `impl-status.sh`: an implemented SPEC whose plan's `- Source:` line names an `Amendment` reports `phase=setup` (not `done`) until the first `SDD(<ID>)` marker exists, then follows the markers; self-check added.
+- `run-plan`: the no-heredoc rule in implementer prompts covers temporary mutations too (mutate with Edit, restore with Edit); for a large CSS file, "read once per rule you change, with a line range".
+- `run-plan` Build: for a chunk with a "full gates" step the implementer returns after `task test` and `task lint`; the main session runs the full e2e in the background (one agent spent 1009 s and 3.36M tokens on it).
+- `run-plan` Gate: a manual visual check handed to another session starts with `hc run … bash -lc claude`, with a warning that Playwright MCP may be missing and the repository's `@playwright/test` is the fallback.
+
 ## 1.14.5
 
 From the SPEC-01 run-plan retro (`docs/workflow-retros/2026-12-16+spec-01.md`, proposals P1–P5, P7, P8):
