@@ -75,7 +75,20 @@ P=sdd-engineering:implementation-planner
 check $P "$HOME/.claude/plans/my-plan.md" allow
 check $P "$HOME/.claude/plans/sub/my-plan.md" deny
 check $P "$HOME/.claude/plans/my-plan.txt" deny
-check $P "$REPO/docs/plans/x.md" deny
+check $P "$REPO/docs/plans/x.md" allow
+check $P "$REPO/docs/plans/2026-12-21+spec-13-design.md" allow
+check $P "docs/plans/relative.md" allow
+check $P "$REPO/docs/plans/sub/x.md" deny
+check $P "$REPO/docs/plans/x.txt" deny
+check $P "$REPO/docs/plans/../x.md" deny
+check $P "$REPO/docs/cc-plans/x.md" deny
+check $P "$REPO/docs/x.md" deny
+check $P "$REPO/pkg/docs/plans/x.md" deny
+check $P "$REPO/plans/x.md" deny
+check $P "$REPO/specs/SPEC-01-a.md" deny
+check $P "$REPO/src/app.ts" deny
+check $P "/etc/passwd" deny
+check $P "$HOME/.claude/settings.json" deny
 
 SP=sdd-engineering:spec-creator
 check $SP "$REPO/specs/SPEC-01-login.md" allow
@@ -100,6 +113,7 @@ mkdir -p "$REPO/.claude/worktrees/plain/docs"
 check $D "$REPO/.claude/worktrees/plain/docs/x.md" deny
 OTHER=$(mktemp -d); git -C "$OTHER" init -q
 check $D "$OTHER/docs/x.md" deny
+check $P "$OTHER/docs/plans/x.md" deny
 rm -rf "$OTHER"
 
 # a SIBLING linked worktree (same --git-common-dir, session cwd in another worktree) is matched from
@@ -139,6 +153,8 @@ if command -v cygpath >/dev/null; then
   check quality-review:test-writer "$W\\backend\\scan_test.go" allow
   check quality-review:test-writer "C:\\Windows\\evil.test.ts" deny
   check sdd-engineering:implementation-planner "$(cygpath -w "$HOME")\\.claude\\plans\\my-plan.md" allow
+  check sdd-engineering:implementation-planner "$W\\docs\\plans\\my-plan.md" allow
+  check sdd-engineering:implementation-planner "$W\\src\\app.ts" deny
 else
   echo "skip Windows path cases (no cygpath)"
 fi

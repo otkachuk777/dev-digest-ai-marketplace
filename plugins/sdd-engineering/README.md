@@ -47,7 +47,7 @@ The four dependencies install automatically: `engineering-paved-path`, `research
 | Artifact | Location |
 |---|---|
 | Spec | `<module>/specs/SPEC-NN-<slug>.md`, or `specs/SPEC-NN-<slug>.md` for cross-module features |
-| Plan (draft) | `~/.claude/plans/<name>.md`; archived to `docs/plans/<date>+spec-nn-<slug>.md` (or `+tech-nn-<slug>.md`) by `run-plan` (`docs/cc-plans/` is also searched). Set `SDD_PLAN_DIRS` (space-separated, first one is the archive) in the project's `.claude/settings.json` `env` to use other directories |
+| Plan (draft) | `~/.claude/plans/<name>.md`, or the `docs/plans/<name>.md` path the caller names (the planner writes it directly); archived to `docs/plans/<date>+spec-nn-<slug>.md` (or `+tech-nn-<slug>.md`) by `run-plan` (`docs/cc-plans/` is also searched). Set `SDD_PLAN_DIRS` (space-separated, first one is the archive) in the project's `.claude/settings.json` `env` to use other directories |
 | Insights | `<module>/INSIGHTS.md`, or `INSIGHTS.md` at the root |
 
 ## When no test command is found

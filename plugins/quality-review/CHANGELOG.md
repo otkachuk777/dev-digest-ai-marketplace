@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.5
+
+- `path-guard.sh` and its test synced with sdd-engineering 1.16.0 (SPEC-13 design retro P4: the `plans` profile also allows `docs/plans/<name>.md` in the current repository). No behavior change here: this plugin's hook uses only the `tests` and `docs` profiles.
+
 ## 1.3.4
 
 From the SPEC-01 run-plan retro (`docs/workflow-retros/2026-12-16+spec-01.md`, proposals P5, P6):

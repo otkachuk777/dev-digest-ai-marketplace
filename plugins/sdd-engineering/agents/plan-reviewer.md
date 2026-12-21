@@ -73,4 +73,4 @@ blocking: <n high + medium> · notes: <n low> · not verified: <check numbers>
 
 Severity: `high` — wrong behaviour, data loss, a crash or a race that the plan as written builds. `medium` — a requirement or AC cannot be met as planned, or a contradiction between the spec, a contract and the plan. `low` — a gap that a careful implementer would close without a design change.
 
-The caller fixes the findings, then runs you again with `diff:` on the fix and `previous:` set to your last report. The loop ends when a run has no `high` or `medium` finding.
+The caller fixes the findings, then runs a **new** plan-reviewer (never a resumed one) with `diff:` on the fix and `previous:` set to your last report. The loop ends when a run has no `high` or `medium` finding. If this run and the previous one both have a `high` or `medium` finding in the same component or rule, end the report with `## Scope question`: name the area and the simplest scope cut that removes it (for example "do not follow renames"), with its cost. The caller takes it to the owner before another fix round.
