@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.16.0
+
+From the ALMA SPEC-13 design retro (`docs/workflow-retros/2026-12-21+spec-13-design.md`, proposals P1–P4):
+
+- P1 `plan-reviewer`: every fix round runs a new plan-reviewer, never a resumed one; when this run and the previous one both have a `high` or `medium` finding in the same component or rule, the report ends with `## Scope question` (the simplest scope cut and its cost) for the owner before another fix round (a resumed reviewer ran 9 rounds, 15.42M tokens).
+- P2 `implementation-planner`: an amendment after a review changes only the affected sections with `Edit`, lists them, and greps the plan for each change before reporting it; the caller starts a fresh planner per amendment round (22 full Writes and two reports of writes that never ran).
+- P3 `spec-creator`: each question option states what it adds (new persistent state, a new deletion or ownership rule, or none); the recommendation is the simplest option that meets the need, and a `U<n>` improvement that adds state is never the default.
+- P4 `path-guard.sh` (`plans` profile): `implementation-planner` may also write `docs/plans/<name>.md` (single path segment, `.md`) in the current repository, so it writes the caller-named plan path directly and the `copy to:` step is gone. The hook cannot see the caller's prompt, so it allows any such file in `docs/plans/`, not only the named one; everything else stays denied. Tests cover allowed and denied paths, including another repository and Windows paths.
+
 ## 1.15.0
 
 From the ALMA SPEC-03 readability run-plan retro (`docs/workflow-retros/2026-12-17+spec-03-readability.md`, proposals P1–P4):

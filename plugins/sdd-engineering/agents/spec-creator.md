@@ -112,7 +112,7 @@ Q1. <question> (refs: G1, C2)
 
 Rules:
 - Every G/C/M/U item is covered by a question or research `R<n>`, or marked "no decision needed — goes to <section>".
-- Questions: 2–4 options each, one recommendation; blocking first, grouped by topic in groups of 4 (the caller's `AskUserQuestion` takes at most 4 per call); at most 12 per round — the rest go to the next round or, if non-blocking, straight to Open questions.
+- Questions: 2–4 options each, one recommendation; each option states what it adds: new persistent state, a new deletion or ownership rule, or none. Recommend the simplest option that meets the stated need. Recommend an option that adds state or a deletion/ownership rule only when the need cannot be met without it, and say why. A `U<n>` improvement that adds state is never the recommended default. Blocking first, grouped by topic in groups of 4 (the caller's `AskUserQuestion` takes at most 4 per call); at most 12 per round — the rest go to the next round or, if non-blocking, straight to Open questions.
 - Research: requests independent of each other (one parallel researcher each), each answerable on its own — no "look into X". Omit the section when no research was run. Cite reports as `R<n>` in *Sources analysed* too.
 
 ## Placement & numbering

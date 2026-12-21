@@ -13,7 +13,9 @@
 #           conftest.py, test/ tests/ __tests__/ __mocks__/ __fixtures__/ fixtures/ testdata/ e2e/ directories
 #   docs  — documentation: docs/**, <dir>/docs/**, README.md, <dir>/README.md; never agent
 #           instructions (CLAUDE.md, AGENTS.md, INSIGHTS.md), specs, plan archives or .claude/
-#   plans — draft plan files: ~/.claude/plans/<name>.md (outside the repository)
+#   plans — draft plan files: ~/.claude/plans/<name>.md (outside the repository), plus the
+#           repository plan archive docs/plans/<name>.md of the current repository (the hook cannot
+#           see which path the caller named, so any single-segment .md directly in docs/plans/)
 #   specs — specs: specs/SPEC-NN-<slug>.md or <dir>/specs/SPEC-NN-<slug>.md, plus decoded design
 #           extracts docs/designs/extracted/<kebab>.(jsx|tsx|html|md)
 #
@@ -49,10 +51,15 @@ FILE=$(to_posix "$FILE")
 
 if [ "$PROFILE" = plans ]; then
   # Checked before the repo root: drafts live in the harness plan dir, outside the working tree.
+  # Anything else falls through to the repository checks below (docs/plans/<name>.md).
   PLANS="$(to_posix "$HOME")/.claude/plans"
-  case "$FILE" in "$PLANS"/*.md) NAME=${FILE#"$PLANS"/};; *) deny "$FILE is not a draft plan in $PLANS/*.md";; esac
-  [[ "$NAME" =~ ^[A-Za-z0-9._+-]+\.md$ ]] && [[ "$NAME" != *..* ]] && exit 0
-  deny "$NAME: plan file name must be a single path segment of [A-Za-z0-9._+-]"
+  case "$FILE" in
+    "$PLANS"/*.md)
+      NAME=${FILE#"$PLANS"/}
+      [[ "$NAME" =~ ^[A-Za-z0-9._+-]+\.md$ ]] && [[ "$NAME" != *..* ]] && exit 0
+      deny "$NAME: plan file name must be a single path segment of [A-Za-z0-9._+-]"
+      ;;
+  esac
 fi
 
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || deny "not inside a git repository"
@@ -136,6 +143,10 @@ case "$PROFILE" in
     # Decoded design screens extracted from an encoded design bundle.
     [[ "$REL" =~ ^docs/designs/extracted/[a-z0-9]+(-[a-z0-9]+)*\.(jsx|tsx|html|md)$ ]] && exit 0
     deny "$REL is not a spec file. This agent may only write <dir>/specs/SPEC-NN-<kebab-slug>.md, specs/SPEC-NN-<kebab-slug>.md for cross-module specs, or docs/designs/extracted/<kebab-name>.(jsx|tsx|html|md)"
+    ;;
+  plans)
+    [[ "$REL" =~ ^docs/plans/[A-Za-z0-9._+-]+\.md$ ]] && [[ "$REL" != *..* ]] && exit 0
+    deny "$REL is not a plan file. This agent may only write ~/.claude/plans/<name>.md or docs/plans/<name>.md in the current repository (a single path segment of [A-Za-z0-9._+-])"
     ;;
   *) deny "unknown profile '$PROFILE' (expected tests|docs|plans|specs)";;
 esac
