@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.18.0
+
+From the ALMA SPEC-13 run-plan retro (`docs/workflow-retros/2026-12-22+spec-13-run.md`, proposals P2–P4; P1 is in quality-review 1.3.6):
+
+- P2 `run-plan` Build: a docs step that touches more than about six files runs as two implementer prompts, one per document group.
+- P3 `plan-reviewer`: new check 17, for every deleting path trace the first run after the switch (old data, no new state) with each external read failing.
+- P4 `workflow-retro` `collect.py`: an agent's start is its `Agent` call, not the first transcript line (which can carry the parent session's start time); the digest adds `active s` without waits for new messages, and parallelism is computed from active time.
+
 ## 1.17.0
 
 From an image-pipeline run-plan retro (`docs/workflow-retros/2026-12-22+spec-02.md`, proposals P1–P4):

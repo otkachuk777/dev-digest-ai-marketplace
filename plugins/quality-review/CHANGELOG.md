@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.6
+
+From the ALMA SPEC-13 run-plan retro (`docs/workflow-retros/2026-12-22+spec-13-run.md`, proposal P1):
+
+- `code-reviewer`: a finding whose scenario deletes or overwrites stored data, or publishes a removal, is at least major and blocking unless the spec names that outcome as intended.
+
 ## 1.3.5
 
 - `path-guard.sh` and its test synced with sdd-engineering 1.16.0 (SPEC-13 design retro P4: the `plans` profile also allows `docs/plans/<name>.md` in the current repository). No behavior change here: this plugin's hook uses only the `tests` and `docs` profiles.

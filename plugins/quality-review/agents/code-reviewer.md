@@ -63,6 +63,8 @@ The caller (a review loop such as `sdd-engineering:run-plan`) may pass `Re-revie
 
 When in doubt, downgrade. Mark each finding **blocking** or **non-blocking**: critical and major are blocking, minor is non-blocking. A major finding may be non-blocking only when the row names the precondition that does not exist today (for example a pool size or load the code does not reach yet); without that, either block it or downgrade it to minor.
 
+A finding whose scenario deletes or overwrites stored data, or publishes a removal, is at least major and blocking unless the spec names that outcome as intended. This overrides the downgrade and non-blocking rules above (SPEC-13: an adversarial pass rated a data deletion a non-blocking nit).
+
 ## Output — Code review
 
 ```markdown

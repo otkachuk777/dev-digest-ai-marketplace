@@ -239,6 +239,35 @@ def test_namespaced_and_command_matching():
         assert {s["id"]: s["phase"] for s in d["sessions"]}["g"] == "impl"
 
 
+def test_agent_start_and_active_time():
+    """A subagent transcript can open with an attachment line that carries the parent session's start time, and a
+    resumed agent sits idle between rounds: the start is the Agent call, the active time skips the waits."""
+    with tempfile.TemporaryDirectory() as root:
+        p = os.path.join(root, "-repo-demo-app")
+        write(f"{p}/a.jsonl", [human(0, "go"), asst(100, "m1", [tool("t1", "Agent", {"subagent_type": "implementer", "prompt": "a"})]),
+                               asst(400, "m2", [tool("t2", "Agent", {"subagent_type": "implementer", "prompt": "b"})])])
+        stale = {"type": "attachment", "timestamp": ts(0)}
+        write(f"{p}/a/subagents/agent-a1.jsonl", [
+            stale, human(101, "a", side=True),
+            asst(110, "x1", [tool("b1", "Bash", {"command": "go test ./..."})], side=True),
+            result(310, "b1", side=True),  # a long command is work, not idle time
+            asst(320, "x2", [{"type": "text", "text": "done"}], side=True),
+            human(900, "one more fix", side=True),  # SendMessage after 580 s of waiting
+            asst(930, "x3", [{"type": "text", "text": "fixed"}], side=True),
+        ])
+        meta(f"{p}/a/subagents/agent-a1.meta.json", agentType="implementer", toolUseId="t1")
+        write(f"{p}/a/subagents/agent-a2.jsonl", [stale, human(401, "b", side=True),
+                                                  asst(450, "y1", [{"type": "text", "text": "done"}], side=True)])
+        meta(f"{p}/a/subagents/agent-a2.meta.json", agentType="implementer", toolUseId="t2")
+
+        d = collect.build_digest(root, "a", "*demo-app*")
+        a1, a2 = d["agents"]
+        assert (a1["start"], a2["start"]) == (ts(100), ts(400)), (a1["start"], a2["start"])
+        assert (a1["duration_s"], a1["active_s"]) == (830, 249), (a1["duration_s"], a1["active_s"])
+        assert d["parallelism"]["per_session"]["a"] == {"agent_wall_s": 298, "agent_sum_s": 298}, d["parallelism"]
+        assert "active s" in collect.render_md(d)
+
+
 def main():
     with tempfile.TemporaryDirectory() as root:
         build(root)
@@ -316,6 +345,7 @@ def main():
     with tempfile.TemporaryDirectory() as empty:
         assert collect.build_digest(empty, "SPEC-99", "*demo-app*")["sessions"] == []
 
+    test_agent_start_and_active_time()
     test_session_matching()
     test_namespaced_and_command_matching()
     test_default_pattern()

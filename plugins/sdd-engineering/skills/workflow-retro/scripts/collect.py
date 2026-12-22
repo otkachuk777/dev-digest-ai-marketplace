@@ -259,12 +259,41 @@ def select_sessions(root, arg, pattern, include_foreign=False, skipped=None):
 
 # ---------- per agent ----------
 
-def parse_agent(path, session_id):
+def spawn_times(transcripts):
+    """tool_use id → time of the Agent call, from the parent transcripts (the main session or another agent)."""
+    out = {}
+    for lines in transcripts:
+        for m in lines:
+            c = content(m)
+            if m.get("type") == "assistant" and isinstance(c, list) and m.get("timestamp"):
+                for b in c:
+                    if isinstance(b, dict) and b.get("type") == "tool_use" and b.get("name") in ("Agent", "Task"):
+                        out.setdefault(b.get("id"), m["timestamp"])
+    return out
+
+
+def active_intervals(start, lines):
+    """(from, to) spans in which the agent worked. A gap that ends in a new message to the agent (SendMessage,
+    notification) is waiting and left out; a gap that ends in a tool result is the tool running and counts.
+    Only user and assistant lines count: attachment lines can carry the parent session's older timestamps."""
+    out, prev = [], t(start)
+    for m in lines:
+        if m.get("type") not in ("user", "assistant") or not m.get("timestamp"):
+            continue
+        now, c = t(m["timestamp"]), content(m)
+        woken = m["type"] == "user" and not (isinstance(c, list) and any(
+            isinstance(b, dict) and b.get("type") == "tool_result" for b in c))
+        if prev and not woken and now > prev:
+            out.append((prev, now))
+        prev = now
+    return out
+
+
+def parse_agent(path, lines, session_id, spawned):
     aid = os.path.basename(path)[len("agent-"):-len(".jsonl")]
     meta_path = path[:-len(".jsonl")] + ".meta.json"
     meta = json.load(open(meta_path, encoding="utf-8")) if os.path.exists(meta_path) else {}
-    lines = load(path)
-    stamps = [m["timestamp"] for m in lines if m.get("timestamp")]
+    stamps = [m["timestamp"] for m in lines if m.get("timestamp") and m.get("type") in ("user", "assistant")]
     cwd = next((m.get("cwd") for m in lines if m.get("cwd")), "")
     u, peak, model, turns = usage(lines)
     uses, results = tool_uses(lines), tool_results(lines)
@@ -301,13 +330,16 @@ def parse_agent(path, session_id):
                 retried.append(cmd)
             if err:
                 failed.add(cmd)
-    start, end = (t(stamps[0]), t(stamps[-1])) if stamps else (None, None)
+    begin = spawned.get(meta.get("toolUseId")) or (stamps[0] if stamps else "")
+    end = stamps[-1] if stamps else begin
+    active = active_intervals(begin, lines)
     return {
         "id": aid, "session": session_id, "type": meta.get("agentType", "?"), "description": meta.get("description", ""),
         "parent": meta.get("parentAgentId"), "depth": meta.get("spawnDepth", 1),
         "background": meta.get("requestShape") == "background", "model": meta.get("model") or model,
-        "start": stamps[0] if stamps else "", "end": stamps[-1] if stamps else "",
-        "duration_s": int((end - start).total_seconds()) if start else 0,
+        "start": begin, "end": end,
+        "duration_s": int((t(end) - t(begin)).total_seconds()) if begin else 0,
+        "active": active, "active_s": int(sum((en - st).total_seconds() for st, en in active)),
         "turns": turns, "usage": u, "processed": sum(u.values()), "peak_context": peak, "cache_hit": cache_hit(u),
         "tools": dict(tools), "errors": dict(errors), "retried_after_failure": retried,
         "reads": reads, "bash": bash, "prompt": prompt, "final_report": final,
@@ -322,7 +354,9 @@ def build_digest(root, arg, pattern, include_foreign=False):
     agents, out_sessions, review_rounds, seen_agents = [], [], 0, set()
     for s in sessions:
         lines = s["lines"]
-        sa = [parse_agent(p, s["id"]) for p in sorted(glob.glob(os.path.join(s["subagents"], "agent-*.jsonl")))]
+        subs = {p: load(p) for p in sorted(glob.glob(os.path.join(s["subagents"], "agent-*.jsonl")))}
+        spawned = spawn_times([lines, *subs.values()])
+        sa = [parse_agent(p, sub_lines, s["id"], spawned) for p, sub_lines in subs.items()]
         sa = [a for a in sa if a["id"] not in seen_agents]  # the same agent id can sit in several sessions
         seen_agents.update(a["id"] for a in sa)
         agents += sa
@@ -378,7 +412,7 @@ def build_digest(root, arg, pattern, include_foreign=False):
     par, serial = {}, []
     for s in out_sessions:
         sa = [a for a in agents if a["session"] == s["id"] and a["start"]]
-        iv = sorted((t(a["start"]), t(a["end"])) for a in sa)
+        iv = sorted(span for a in sa for span in a["active"])
         wall, cur = 0.0, None
         for st, en in iv:
             if cur and st <= cur[1]:
@@ -389,7 +423,7 @@ def build_digest(root, arg, pattern, include_foreign=False):
                 cur = (st, en)
         if cur:
             wall += (cur[1] - cur[0]).total_seconds()
-        par[s["id"]] = {"agent_wall_s": int(wall), "agent_sum_s": sum(a["duration_s"] for a in sa)}
+        par[s["id"]] = {"agent_wall_s": int(wall), "agent_sum_s": sum(a["active_s"] for a in sa)}
         groups = collections.defaultdict(list)
         for a in sa:
             groups[a["parent"]].append(a)
@@ -450,13 +484,13 @@ def render_md(d, excerpt=1500):
     o += [f"\nSession {s['id'][:8]} was handed its task by another session: {cut(s['handed_over_task'], 120)}"
           for s in d["sessions"] if s["handed_over_task"]]
     o += ["", "## Agents (spawn order)", "",
-          "| # | id | parent | d | type | model | bg | start | dur s | turns | processed | peak | cache hit | tools | errors | retried |",
-          "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+          "| # | id | parent | d | type | model | bg | start | dur s | active s | turns | processed | peak | cache hit | tools | errors | retried |",
+          "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for i, a in enumerate(d["agents"], 1):
         tools = ", ".join(f"{n}:{c}" for n, c in sorted(a["tools"].items(), key=lambda x: -x[1]))
         errs = ", ".join(f"{n}:{c}" for n, c in a["errors"].items())
         o.append(f"| {i} | {a['id'][:9]} | {(a['parent'] or a['session'][:8])[:9]} | {a['depth']} | {a['type']} | {a['model'] or ''} | "
-                 f"{'y' if a['background'] else ''} | {a['start'][11:19]} | {a['duration_s']} | {a['turns']} | {k(a['processed'])} | "
+                 f"{'y' if a['background'] else ''} | {a['start'][11:19]} | {a['duration_s']} | {a['active_s']} | {a['turns']} | {k(a['processed'])} | "
                  f"{k(a['peak_context'])} | {a['cache_hit']:.0%} | {tools} | {errs} | {len(a['retried_after_failure'])} |")
     D = d["duplication"]
     o += ["", "## Duplication", "", "Reads = Read tool + paths in cat/sed/head/grep Bash segments.", "", "### Files read by ≥2 agents", ""]
@@ -473,7 +507,7 @@ def render_md(d, excerpt=1500):
           f"- plan-verifier runs: {R['plan_verifier_runs']}"]
     o += [f"- session {s[:8]}: " + ", ".join(f"{t_}×{n}" for t_, n in m.items()) for s, m in R["repeated_types"].items()]
     o += ["", "## Parallelism", ""]
-    o += [f"- session {s[:8]}: agent wall-clock {v['agent_wall_s']}s vs sum {v['agent_sum_s']}s" for s, v in P["per_session"].items()]
+    o += [f"- session {s[:8]}: active agent wall-clock {v['agent_wall_s']}s vs sum {v['agent_sum_s']}s" for s, v in P["per_session"].items()]
     o += [f"- serial read-only pair: {x} → {y}" for x, y in P["serial_readonly"]]
     o += ["", "## Human interventions", ""]
     o += [f"- {s['id'][:8]} {i['ts'][11:19]}: {cut(i['text'], 200)}" for s in d["sessions"] for i in s["interventions"]] or ["- none"]
@@ -531,7 +565,7 @@ def main():
     out = a.out or os.path.join(tempfile.gettempdir(), "workflow-retro", a.run)
     os.makedirs(out, exist_ok=True)
     for a_ in d["agents"]:
-        a_.pop("reads"), a_.pop("bash")
+        a_.pop("reads"), a_.pop("bash"), a_.pop("active")
     with open(os.path.join(out, "digest.json"), "w", encoding="utf-8") as f:
         json.dump(d, f, indent=1)
     md = render_md(d, a.excerpt)
