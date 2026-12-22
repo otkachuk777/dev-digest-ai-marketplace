@@ -18,7 +18,7 @@ Judge from `digest.md`. Every claim cites a signal (a digest row, a count, an ex
 | same type ×2+ in a session | rework (gate retries, fix rounds) or chunking | read the reports to tell planned chunks from rework |
 | serial read-only pair | two independent read-only agents ran one after another | could run in parallel (one message, two Agent calls) |
 | agent wall ≪ agent sum | parallelism used; ≈ → fully serial | |
-| long duration, few turns | agent waited, not worked | duration = first → last transcript line, so it includes idle time between `SendMessage` rounds (spec-creator Q&A) |
+| long duration, few turns | agent waited, not worked | compare `active s`, not `dur s`: duration runs from the `Agent` call to the last line and includes idle time between `SendMessage` rounds (spec-creator Q&A) |
 | human interventions | user corrected course mid-run | what in a prompt/spec/plan would have made it unnecessary |
 
 ## Per agent (every agent in the digest)
@@ -81,7 +81,7 @@ Only propose a change with evidence from this run; mark a proposal that rests on
 Totals line + the Agents table from the digest (trimmed columns ok).
 
 ## Timeline
-Mermaid gantt (one bar per agent, sections per session/phase) + agent tree (flowchart parent → child).
+Mermaid gantt (one bar per agent, from `start` for `active s`, sections per session/phase) + agent tree (flowchart parent → child).
 
 ## Per agent
 One subsection per agent: Easy / Struggled / Missing input / Missed / Model fit.

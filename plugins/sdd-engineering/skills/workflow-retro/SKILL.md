@@ -23,7 +23,7 @@ python3 $S/collect.py $ARGUMENTS --out "$TMPDIR/workflow-retro/<run>"
 
 Read `digest.md` (a few K tokens). **Do not read raw transcripts wholesale** (each is 0.2–5 MB). When a signal needs explaining, open the one subagent file (`~/.claude/projects/<slug>/<session>/subagents/agent-<id>.jsonl`) with `grep -n` / `sed -n` around the spot.
 
-Numbers: *processed* = input + cache read + cache write + output summed over API calls (what the run actually pushed through the model); *peak* = largest single-call context. `toolUseResult.totalTokens` in the parent transcript is the agent's **last** call, not its total — don't compare it with *processed*.
+Numbers: *processed* = input + cache read + cache write + output summed over API calls (what the run actually pushed through the model); *peak* = largest single-call context. `toolUseResult.totalTokens` in the parent transcript is the agent's **last** call, not its total — don't compare it with *processed*. *start* = the `Agent` call in the parent transcript; *active s* = time the agent worked, without waits for a new message (a long tool run or a permission prompt still counts).
 
 ## 2. Judge
 

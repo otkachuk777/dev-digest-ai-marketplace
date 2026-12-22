@@ -51,6 +51,7 @@ Work through every item. Each one ends as findings or as a **pass line**: `check
 14. **Named things exist.** For every function, type, builder, flag or file a step names as already present ("set X in builder Y", "extend Z"), grep the code at the plan's base commit and cite the hit. A name with no hit that the step does not create is a finding.
 15. **A Verify mutation can go red.** For every "mutation → test" line, check in the code that the mutation changes behavior the named test observes: a nil-safe helper, an earlier guard or a table whose two counts are only ever equal makes it unobservable. A comparison (`>=` vs `==`) needs a test row on each side of the boundary and one past it. An unobservable mutation, or one with no named test, is a finding.
 16. **Rejected input cannot pass through.** For every input the spec rejects (untrusted inputs, format or size limits), find each plan step that skips, passes through or ignores that input, and every check that trusts a name or extension to identify it. A path on which rejected content still reaches the output is a finding.
+17. **First run after a switch.** For every path that deletes, trace the first run after the feature is switched on (old data, no new state) with each external read failing. A run that deletes or publishes a removal of something it could not read is a finding.
 
 ## Step 3 — Report
 
