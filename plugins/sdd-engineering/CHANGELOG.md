@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.17.0
+
+From an image-pipeline run-plan retro (`docs/workflow-retros/2026-12-22+spec-02.md`, proposals P1–P4):
+
+- P1 `implementer`: when the caller's prompt says which `INSIGHTS.md` files exist, no `ls` for them (5 implementers hit a missing-file error although their prompt had the answer).
+- P2 `run-plan` preflight: a Verify command that already fails on the base commit goes to the user before chunk 1, with a proposed substitute check.
+- P3 `run-plan` G3: each decision item reads on its own in plain words: what happens, what each answer changes, the recommendation.
+- P4 `plan-reviewer`: new check 16, rejected input must not pass through a skip or name-only check in the plan (a plan line let SVG content through and caused a stored XSS finding).
+
 ## 1.16.0
 
 From the ALMA SPEC-13 design retro (`docs/workflow-retros/2026-12-21+spec-13-design.md`, proposals P1–P4):
